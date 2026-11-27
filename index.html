@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>최보필 — Portfolio</title>
+<meta name="description" content="예능 PD 최보필의 포트폴리오">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#fafaf9; --fg:#111; --muted:#6b6b6b; --line:#e7e5e4; --card:#fff; --accent:#ff4d00;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0c0c0c; --fg:#f2f2f2; --muted:#8a8a8a; --line:#222; --card:#151515; }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Pretendard,-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg);
+       line-height:1.6;-webkit-font-smoothing:antialiased;letter-spacing:-0.01em}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:10;color:#fff;border-bottom:1px solid transparent;transition:.3s}
+  nav ul{color:rgba(255,255,255,.85)}
+  nav ul a:hover{color:#fff}
+  nav.solid{backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 82%,transparent);
+      border-bottom-color:var(--line);color:var(--fg)}
+  nav.solid ul{color:var(--muted)}
+  nav.solid ul a:hover{color:var(--fg)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:60px}
+  .logo{font-weight:700;font-size:15px}
+  .logo span{color:var(--accent)}
+  nav ul{display:flex;gap:24px;list-style:none;font-size:14px}
+
+  /* HERO — full-screen photo */
+  .hero{position:relative;height:100vh;min-height:560px;margin-top:-60px;
+        background:url("hero.jpg") center 25%/cover no-repeat;color:#fff;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;
+        background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,0) 45%)}
+  .hero .wrap{position:relative;padding-top:max(110px,13vh)}
+  .hero h1{font-size:clamp(48px,8vw,96px);line-height:1;font-weight:800;letter-spacing:-0.045em;
+           text-shadow:0 2px 24px rgba(0,0,0,.2)}
+  .hero .lines{margin-top:28px;font-size:clamp(17px,2vw,21px);font-weight:500;line-height:1.75;
+           text-shadow:0 1px 12px rgba(0,0,0,.3)}
+  .scroll{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.15em;
+          color:#fff;opacity:.85;animation:bob 2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translate(-50%,6px)}}
+  .links{margin-top:36px;display:flex;gap:12px;flex-wrap:wrap}
+  .hero .btn{border-color:rgba(255,255,255,.6);color:#fff;backdrop-filter:blur(6px);background:rgba(255,255,255,.12)}
+  .hero .btn:hover{background:#fff;color:#111}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-size:14px;font-weight:600;
+       border:1px solid var(--line);transition:.2s}
+  .btn:hover{border-color:var(--fg)}
+  .btn.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .btn.primary:hover{opacity:.85}
+
+  /* SECTIONS */
+  section.block{padding:80px 0;border-top:1px solid var(--line)}
+  .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:40px;gap:16px;flex-wrap:wrap}
+  .head h2{font-size:32px;font-weight:800;letter-spacing:-0.03em}
+  .head h2 small{font-size:15px;font-weight:500;color:var(--muted);margin-left:10px;letter-spacing:0}
+  .head p{color:var(--muted);font-size:14px}
+
+  /* UNSCRIPTED — poster grid */
+  .posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px}
+  .poster{display:block;group:1}
+  .poster .img{aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--line);position:relative}
+  .poster img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+  .poster:hover img{transform:scale(1.04)}
+  .poster .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:16px;font-weight:700;font-size:18px;
+              background:linear-gradient(160deg,#2a2a2a,#0f0f0f);color:#fff}
+  .poster h3{margin-top:14px;font-size:16px;font-weight:700}
+  .poster .meta{font-size:13px;color:var(--muted)}
+
+  /* SOFTWARE — cards */
+  .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+  .app{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;display:flex;flex-direction:column;transition:.2s}
+  .app:hover{border-color:var(--muted)}
+  .app .icon{width:44px;height:44px;border-radius:10px;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-weight:800;margin-bottom:20px}
+  .app h3{font-size:19px;font-weight:700}
+  .app .ver{font-size:12px;color:var(--muted);margin-top:2px}
+  .app p{margin-top:12px;color:var(--muted);font-size:14px;flex:1}
+  .app .btn{margin-top:24px;align-self:flex-start}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;font-size:13px;color:var(--muted)}
+
+  @media (max-width:600px){
+    nav ul{gap:16px}
+    .hero{background-image:url("hero_m.jpg");background-position:center bottom}
+    .hero .wrap{padding-top:96px}
+    .posters{grid-template-columns:repeat(2,1fr);gap:16px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#" class="logo">최보필<span>.</span></a>
+    <ul>
+      <li><a href="#unscripted">Unscripted</a></li>
+      <li><a href="#software">Software</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <!-- ✏️ 소개 문구 수정 -->
+    <h1>최보필</h1>
+    <p class="lines">
+      예능 만듭니다.<br>
+      컴퓨터공학 전공했습니다.<br>
+      심심해서 뭐라도 이것저것 해보려고요.
+    </p>
+    <div class="links">
+      <a class="btn" href="mailto:choivop@gmail.com">Contact</a>
+    </div>
+  </div>
+  <a href="#unscripted" class="scroll">SCROLL ↓</a>
+</header>
+
+<section class="block" id="unscripted">
+  <div class="wrap">
+    <div class="head">
+      <h2>Unscripted<small>연출작</small></h2>
+      <p>포스터를 누르면 작품 페이지로 이동합니다</p>
+    </div>
+    <div class="posters" id="posterGrid"></div>
+  </div>
+</section>
+
+<section class="block" id="software">
+  <div class="wrap">
+    <div class="head">
+      <h2>Software<small>직접 만든 프로그램</small></h2>
+      <p>무료로 다운로드할 수 있습니다</p>
+    </div>
+    <div class="apps" id="appGrid"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© <span id="yr"></span> 최보필</div>
+</footer>
+
+<script>
+/* ============================================================
+   ✏️ 여기만 고치면 됩니다
+   ============================================================ */
+
+// 연출작: poster는 저장소에 올린 이미지 경로 (예: "posters/show1.jpg")
+//        비워두면 제목이 들어간 회색 카드로 표시돼요
+const SHOWS = [
+  { title: "작품 제목 1", meta: "SBS · 2025", poster: "", link: "https://programs.sbs.co.kr/" },
+  { title: "작품 제목 2", meta: "SBS · 2024", poster: "", link: "#" },
+  { title: "작품 제목 3", meta: "SBS · 2023", poster: "", link: "#" },
+  { title: "작품 제목 4", meta: "SBS · 2022", poster: "", link: "#" },
+];
+
+// 프로그램: download는 GitHub Releases 링크나 저장소 안 파일 경로
+const APPS = [
+  { name: "자막 보필러", version: "Windows · v0.1", desc: "예능 편집본을 보면서 자막 원고를 빠르게 쓰는 프로그램.", download: "#" },
+  { name: "프로그램 이름", version: "Windows · v1.0", desc: "프로그램 설명을 한두 줄로 적어주세요.", download: "#" },
+];
+
+/* ============================================================ */
+
+document.getElementById("posterGrid").innerHTML = SHOWS.map(s => `
+  <a class="poster" href="${s.link}" target="_blank" rel="noopener">
+    <div class="img">
+      ${s.poster ? `<img src="${s.poster}" alt="${s.title}" loading="lazy">` : `<div class="ph">${s.title}</div>`}
+    </div>
+    <h3>${s.title}</h3>
+    <div class="meta">${s.meta}</div>
+  </a>`).join("");
+
+document.getElementById("appGrid").innerHTML = APPS.map(a => `
+  <div class="app">
+    <div class="icon">${a.name.charAt(0)}</div>
+    <h3>${a.name}</h3>
+    <div class="ver">${a.version}</div>
+    <p>${a.desc}</p>
+    <a class="btn primary" href="${a.download}">↓ Download</a>
+  </div>`).join("");
+
+document.getElementById("yr").textContent = new Date().getFullYear();
+
+const nav = document.querySelector("nav");
+const onScroll = () => nav.classList.toggle("solid", window.scrollY > window.innerHeight - 80);
+window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+</script>
+</body>
+</html>
