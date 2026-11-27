@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>본방 계산기 by BP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --bg: #f5f4f0;
+    --panel: #ffffff;
+    --line: #e0ded6;
+    --line-soft: #edece6;
+    --text: #1e1e1c;
+    --muted: #75736b;
+    --muted-2: #aeaca2;
+    --ink: #1d3557;
+    --ink-soft: #1d355714;
+    --red: #b3261e;
+    --red-soft: #b3261e12;
+    --amber: #b4650a;
+    --amber-soft: #b4650a12;
+    --green: #23814f;
+    --green-soft: #23814f12;
+    --radius: 4px;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans KR', -apple-system, sans-serif;
+    min-height: 100vh;
+    padding: 32px 16px 80px;
+  }
+  .wrap{
+    max-width: 440px;
+    margin: 0 auto;
+  }
+
+  /* ===== Header / tally strip ===== */
+  .tally{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom: 22px;
+  }
+  .tally-dot{
+    width:9px; height:9px; border-radius:50%;
+    background: var(--red);
+    box-shadow: 0 0 0 4px var(--red-soft);
+    flex-shrink:0;
+  }
+  .tally-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  #captureArea{
+    background: var(--bg);
+  }
+
+  .title-row{
+    margin-bottom: 28px;
+  }
+  .title-input{
+    width:100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    font-family:'IBM Plex Sans KR', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    padding: 6px 2px 12px;
+    outline: none;
+  }
+  .title-input::placeholder{ color: #b7b5ac; font-weight: 500; }
+  .title-input:focus{ border-bottom-color: var(--ink); }
+
+  /* ===== Rundown table ===== */
+  .rundown{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 8px;
+    border-bottom: 1px solid var(--line-soft);
+    min-height: 46px;
+    padding: 0 10px;
+  }
+  .row:last-child{ border-bottom:none; }
+  .row.section-head{
+    background: #faf9f6;
+    padding: 7px 14px;
+    min-height: auto;
+  }
+  .section-head span{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .row-num{
+    flex: 0 0 20px;
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #b7b5ac;
+  }
+  .row-name{
+    flex: 0 0 156px;
+    min-width:0;
+  }
+  .row-name input{
+    width:100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family:'IBM Plex Sans KR', sans-serif;
+    font-size: 14px;
+    padding: 8px 6px;
+    outline: none;
+    border-radius: var(--radius);
+  }
+  .row-name input:focus{ background: var(--ink-soft); }
+  .row-name .fixed-label{
+    font-size: 14px;
+    color: var(--text);
+    padding: 8px 6px;
+  }
+
+  .row-time{
+    flex: 0 0 74px;
+    display:flex;
+    justify-content:center;
+  }
+  .row-time input{
+    width: 74px;
+    text-align:center;
+    background: #fbfbf9;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 14px;
+    font-weight:600;
+    letter-spacing: 0.03em;
+    padding: 6px 4px;
+    border-radius: var(--radius);
+    outline:none;
+  }
+  .row-time input:focus{ border-color: var(--ink); }
+  .row-time input:disabled{
+    color: var(--muted);
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .row-del{
+    flex: 0 0 22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .del-btn{
+    width:22px; height:22px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    line-height:1;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .del-btn:hover{ border-color: var(--red); color: var(--red); }
+
+  .add-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding: 12px;
+    border-bottom: 1px solid var(--line-soft);
+    cursor:pointer;
+    color: var(--muted);
+  }
+  .add-row span{
+    font-size: 13px;
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing: 0.04em;
+  }
+  .add-row:hover{ color: var(--ink); }
+  .add-row.disabled{
+    cursor:default;
+    color: #cac8bf;
+    pointer-events:none;
+  }
+  .add-row:last-child{ border-bottom:none; }
+
+  /* ===== Summary console ===== */
+  .console{
+    margin-top: 22px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 4px 0;
+  }
+  .sum-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 16px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .sum-row:last-child{ border-bottom:none; }
+  .sum-label{
+    flex: 0 0 92px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .sum-value{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 15px;
+    font-weight:600;
+    color: var(--text);
+  }
+  .target-input{
+    width: 90px;
+    text-align:right;
+    background: #fbfbf9;
+    border: 1px solid var(--line);
+    color: var(--text);
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 15px;
+    font-weight:600;
+    padding: 6px 8px;
+    border-radius: var(--radius);
+    outline:none;
+  }
+  .target-input:focus{ border-color: var(--ink); }
+  .target-input::placeholder{ color: #b7b5ac; font-weight:500; }
+
+  /* ===== Result panel (signature element) ===== */
+  .result-panel{
+    margin-top: 22px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 18px 22px;
+    text-align:center;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .result-panel.over{ background: var(--red-soft); border-color: #b3261e33; }
+  .result-panel.under{ background: var(--amber-soft); border-color: #b4650a33; }
+  .result-panel.match{ background: var(--green-soft); border-color: #23814f33; }
+
+  .result-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .result-value{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 60px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height:1;
+    color: var(--text);
+  }
+  .result-value.over{ color: var(--red); }
+  .result-value.under{ color: var(--amber); }
+  .result-value.match{ color: var(--green); }
+
+  .result-status{
+    margin-top: 10px;
+    font-family:'IBM Plex Sans KR', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .result-status.over{ color: var(--red); }
+  .result-status.under{ color: var(--amber); }
+  .result-status.match{ color: var(--green); }
+
+  .result-detail{
+    margin-top: 14px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ===== Action buttons ===== */
+  .actions{
+    margin-top: 18px;
+    display:flex;
+    justify-content:center;
+    gap: 8px;
+  }
+  .action-btn{
+    flex: 0 0 148px;
+    padding: 11px 8px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+  }
+  .action-btn:hover{ border-color: var(--ink); color: var(--ink); }
+  .action-btn.reset-btn:hover{ border-color: var(--red); color: var(--red); }
+
+  .footnote{
+    margin-top: 16px;
+    text-align:center;
+    font-size: 11px;
+    color: #a9a79f;
+    font-family:'IBM Plex Mono', monospace;
+  }
+
+  @media (max-width: 480px){
+    .wrap{ max-width: 100%; }
+    .result-value{ font-size: 44px; }
+    .row-name{ flex-basis: 116px; }
+    .row-time{ flex-basis: 64px; }
+    .row-time input{ width: 60px; font-size:13px; }
+    .action-btn{ flex: 1 1 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="captureArea">
+
+  <div class="tally">
+    <div class="tally-dot"></div>
+    <div class="tally-label">On-Air Timing / 본방 계산기 by BP</div>
+  </div>
+
+  <div class="title-row">
+    <input id="titleInput" class="title-input" type="text" placeholder="제목을 입력하세요">
+  </div>
+
+  <div class="rundown" id="rundown">
+    <!-- rows injected by JS -->
+  </div>
+
+  <div class="console">
+    <div class="sum-row">
+      <div class="sum-label">합산 시간</div>
+      <div class="sum-value" id="sumValue">00:00</div>
+    </div>
+    <div class="sum-row">
+      <div class="sum-label">목표 듀레이션</div>
+      <input id="targetInput" class="target-input" type="text" placeholder="mm:ss">
+    </div>
+  </div>
+
+  <div class="result-panel" id="resultPanel">
+    <div class="result-label">목표 대비</div>
+    <div class="result-value" id="resultValue">--:--</div>
+    <div class="result-status" id="resultStatus">목표 듀레이션을 입력하세요</div>
+    <div class="result-detail" id="resultDetail"></div>
+  </div>
+
+</div>
+
+  <div class="actions">
+    <button class="action-btn reset-btn" id="resetBtn" type="button">초기화</button>
+    <button class="action-btn" id="captureBtn" type="button">스크린샷 저장</button>
+  </div>
+
+  <div class="footnote">입력 내용은 이 브라우저에 자동 저장됩니다</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'broadcast_timer_v1';
+const MAX_SEGMENTS = 8;
+
+function parseTime(str){
+  if(!str) return 0;
+  str = str.trim();
+  if(str === '') return 0;
+  if(str.includes(':')){
+    const parts = str.split(':');
+    const mm = parseInt(parts[0], 10) || 0;
+    const ss = parseInt(parts[1], 10) || 0;
+    return mm*60 + Math.min(ss,59);
+  }
+  const digits = str.replace(/[^0-9]/g, '');
+  if(digits === '') return 0;
+  if(digits.length <= 2){
+    return parseInt(digits, 10);
+  }
+  const ss = parseInt(digits.slice(-2), 10);
+  const mm = parseInt(digits.slice(0, -2), 10);
+  return mm*60 + Math.min(ss,59);
+}
+
+function formatTime(totalSeconds){
+  const neg = totalSeconds < 0;
+  totalSeconds = Math.abs(Math.round(totalSeconds));
+  const mm = Math.floor(totalSeconds/60);
+  const ss = totalSeconds%60;
+  return (neg?'-':'') + String(mm).padStart(2,'0') + ':' + String(ss).padStart(2,'0');
+}
+
+function defaultState(){
+  return {
+    title: '',
+    preTitle: 20,      // 전타이틀, editable
+    segments: [
+      {name:'', seconds:0},
+      {name:'', seconds:0},
+      {name:'', seconds:0},
+      {name:'', seconds:0},
+      {name:'', seconds:0},
+      {name:'', seconds:0}
+    ],
+    preview: 40,        // 예고
+    otherPreview: 20,   // 타팀 예고
+    target: 0
+  };
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const base = defaultState();
+    return Object.assign(base, parsed);
+  }catch(e){
+    return defaultState();
+  }
+}
+
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+let state = loadState();
+
+const rundownEl = document.getElementById('rundown');
+const titleInput = document.getElementById('titleInput');
+const targetInput = document.getElementById('targetInput');
+
+titleInput.value = state.title || '';
+targetInput.value = state.target !== null && state.target !== undefined ? formatTime(state.target) : '';
+
+titleInput.addEventListener('input', () => {
+  state.title = titleInput.value;
+  saveState();
+});
+
+function buildTimeInput(getSeconds, setSeconds, disabled){
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.inputMode = 'numeric';
+  input.value = formatTime(getSeconds());
+  input.disabled = !!disabled;
+  input.addEventListener('focus', () => input.select());
+  input.addEventListener('blur', () => {
+    const secs = parseTime(input.value);
+    setSeconds(secs);
+    input.value = formatTime(secs);
+    render();
+    saveState();
+  });
+  input.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') input.blur();
+  });
+  return input;
+}
+
+function makeRow(num, opts){
+  const row = document.createElement('div');
+  row.className = 'row';
+
+  const numEl = document.createElement('div');
+  numEl.className = 'row-num';
+  numEl.textContent = num;
+  row.appendChild(numEl);
+
+  const nameEl = document.createElement('div');
+  nameEl.className = 'row-name';
+  if(opts.nameEditable){
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.placeholder = opts.placeholder || '항목명 입력';
+    nameInput.value = opts.name || '';
+    nameInput.addEventListener('input', () => {
+      opts.nameOnInput(nameInput.value);
+      saveState();
+    });
+    nameEl.appendChild(nameInput);
+  } else {
+    const label = document.createElement('div');
+    label.className = 'fixed-label';
+    label.textContent = opts.name;
+    nameEl.appendChild(label);
+  }
+  row.appendChild(nameEl);
+
+  const timeEl = document.createElement('div');
+  timeEl.className = 'row-time';
+  timeEl.appendChild(buildTimeInput(opts.secondsGet, opts.secondsSet, opts.timeDisabled));
+  row.appendChild(timeEl);
+
+  const delEl = document.createElement('div');
+  delEl.className = 'row-del';
+  if(opts.deletable){
+    const btn = document.createElement('button');
+    btn.className = 'del-btn';
+    btn.type = 'button';
+    btn.textContent = '×';
+    btn.title = '삭제';
+    btn.addEventListener('click', () => {
+      opts.onDelete();
+      saveState();
+      render();
+    });
+    delEl.appendChild(btn);
+  }
+  row.appendChild(delEl);
+
+  return row;
+}
+
+function sectionHead(text){
+  const row = document.createElement('div');
+  row.className = 'row section-head';
+  const span = document.createElement('span');
+  span.textContent = text;
+  row.appendChild(span);
+  return row;
+}
+
+function render(){
+  rundownEl.innerHTML = '';
+  let n = 1;
+
+  rundownEl.appendChild(sectionHead('오프닝'));
+
+  rundownEl.appendChild(makeRow(n++, {
+    name: '전타이틀',
+    nameEditable: false,
+    secondsGet: () => state.preTitle,
+    secondsSet: (v) => { state.preTitle = v; },
+    timeDisabled: false
+  }));
+
+  rundownEl.appendChild(makeRow(n++, {
+    name: '연령고지',
+    nameEditable: false,
+    secondsGet: () => 5,
+    secondsSet: () => {},
+    timeDisabled: true
+  }));
+
+  rundownEl.appendChild(sectionHead('본편'));
+
+  state.segments.forEach((seg, idx) => {
+    rundownEl.appendChild(makeRow(n++, {
+      name: seg.name,
+      nameEditable: true,
+      placeholder: `예: 오프닝`,
+      nameOnInput: (val) => { state.segments[idx].name = val; },
+      secondsGet: () => state.segments[idx].seconds,
+      secondsSet: (v) => { state.segments[idx].seconds = v; },
+      timeDisabled: false,
+      deletable: state.segments.length > 1,
+      onDelete: () => { state.segments.splice(idx,1); }
+    }));
+  });
+
+  const addRow = document.createElement('div');
+  addRow.className = 'add-row' + (state.segments.length >= MAX_SEGMENTS ? ' disabled' : '');
+  const addRowSpan = document.createElement('span');
+  addRowSpan.textContent = state.segments.length >= MAX_SEGMENTS ? '최대 8칸까지 추가 가능' : '+ 항목 추가';
+  addRow.appendChild(addRowSpan);
+  addRow.addEventListener('click', () => {
+    if(state.segments.length >= MAX_SEGMENTS) return;
+    state.segments.push({name:'', seconds:0});
+    saveState();
+    render();
+  });
+  rundownEl.appendChild(addRow);
+
+  rundownEl.appendChild(sectionHead('클로징'));
+
+  rundownEl.appendChild(makeRow(n++, {
+    name: '예고',
+    nameEditable: false,
+    secondsGet: () => state.preview,
+    secondsSet: (v) => { state.preview = v; },
+    timeDisabled: false
+  }));
+
+  rundownEl.appendChild(makeRow(n++, {
+    name: '타팀 예고',
+    nameEditable: false,
+    secondsGet: () => state.otherPreview,
+    secondsSet: (v) => { state.otherPreview = v; },
+    timeDisabled: false
+  }));
+
+  rundownEl.appendChild(makeRow(n++, {
+    name: '후타이틀',
+    nameEditable: false,
+    secondsGet: () => 5,
+    secondsSet: () => {},
+    timeDisabled: true
+  }));
+
+  updateSummary();
+}
+
+function totalSeconds(){
+  let total = state.preTitle + 5; // 전타이틀 + 연령고지
+  state.segments.forEach(seg => total += seg.seconds);
+  total += state.preview + state.otherPreview + 5; // 예고 + 타팀예고 + 후타이틀
+  return total;
+}
+
+function updateSummary(){
+  const total = totalSeconds();
+  document.getElementById('sumValue').textContent = formatTime(total);
+
+  const resultPanel = document.getElementById('resultPanel');
+  const resultValue = document.getElementById('resultValue');
+  const resultStatus = document.getElementById('resultStatus');
+  const resultDetail = document.getElementById('resultDetail');
+
+  resultPanel.classList.remove('over','under','match');
+  resultValue.classList.remove('over','under','match');
+  resultStatus.classList.remove('over','under','match');
+
+  if(state.target === null || state.target === undefined || isNaN(state.target)){
+    resultValue.textContent = '--:--';
+    resultStatus.textContent = '목표 듀레이션을 입력하세요';
+    resultDetail.textContent = '합산 ' + formatTime(total);
+    return;
+  }
+
+  const diff = total - state.target;
+  let cls;
+  if(diff === 0){
+    cls = 'match';
+    resultValue.textContent = '00:00';
+    resultStatus.textContent = '목표와 정확히 일치';
+  } else if(diff > 0){
+    cls = 'over';
+    resultValue.textContent = formatTime(diff);
+    resultStatus.textContent = '초과';
+  } else {
+    cls = 'under';
+    resultValue.textContent = formatTime(Math.abs(diff));
+    resultStatus.textContent = '부족';
+  }
+  resultPanel.classList.add(cls);
+  resultValue.classList.add(cls);
+  resultStatus.classList.add(cls);
+  resultDetail.textContent = '합산 ' + formatTime(total) + ' · 목표 ' + formatTime(state.target);
+}
+
+targetInput.addEventListener('blur', () => {
+  const val = targetInput.value.trim();
+  if(val === ''){
+    state.target = null;
+  } else {
+    state.target = parseTime(val);
+  }
+  targetInput.value = state.target !== null ? formatTime(state.target) : '';
+  saveState();
+  updateSummary();
+});
+targetInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') targetInput.blur();
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if(!confirm('고정 항목을 제외한 모든 시간을 00:00으로 초기화할까요?')) return;
+  state.preTitle = 0;
+  state.segments.forEach(seg => { seg.seconds = 0; });
+  state.preview = 0;
+  state.otherPreview = 0;
+  saveState();
+  render();
+});
+
+document.getElementById('captureBtn').addEventListener('click', () => {
+  const btn = document.getElementById('captureBtn');
+  const originalText = btn.textContent;
+  btn.textContent = '저장 중...';
+  btn.disabled = true;
+  const target = document.getElementById('captureArea');
+
+  const doCapture = () => html2canvas(target, {
+    backgroundColor: '#f5f4f0',
+    scale: 2,
+    onclone: (clonedDoc) => {
+      // html2canvas renders <input> text unreliably (offset/clipped),
+      // so swap every input for a plain text element with matching styles.
+      const inputs = clonedDoc.querySelectorAll('#captureArea input');
+      inputs.forEach((inp) => {
+        const cs = window.getComputedStyle(inp);
+        const box = document.createElement('div');
+        box.textContent = inp.value || inp.placeholder || '';
+        box.style.width = cs.width;
+        box.style.height = cs.height;
+        box.style.boxSizing = cs.boxSizing;
+        box.style.font = cs.font;
+        box.style.letterSpacing = cs.letterSpacing;
+        box.style.color = inp.value ? cs.color : '#b7b5ac';
+        box.style.background = cs.backgroundColor;
+        box.style.border = cs.border;
+        box.style.borderRadius = cs.borderRadius;
+        box.style.padding = cs.padding;
+        box.style.display = 'flex';
+        box.style.alignItems = 'center';
+        box.style.justifyContent =
+          cs.textAlign === 'center' ? 'center' : (cs.textAlign === 'right' ? 'flex-end' : 'flex-start');
+        inp.parentNode.replaceChild(box, inp);
+      });
+    }
+  }).then(canvas => {
+    const link = document.createElement('a');
+    const name = (state.title && state.title.trim()) ? state.title.trim() : '방송타이밍';
+    link.download = name + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }).catch(() => {
+    btn.textContent = originalText;
+    btn.disabled = false;
+    alert('스크린샷 저장에 실패했습니다.');
+  });
+
+  if(document.fonts && document.fonts.ready){
+    document.fonts.ready.then(doCapture);
+  } else {
+    doCapture();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
