@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>랜덤 일기 — Bopil Choi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Nanum+Pen+Script&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{ --ink:#111; --green:#56bf94; --blue:#9dd6ea; --yellow:#ffd84a; --peach:#e99f62;
+         --sans:Pretendard,-apple-system,system-ui,sans-serif; --display:"Fraunces",Georgia,serif; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#fbf8f1;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+  a{color:inherit}
+  .top{background:var(--yellow);border-bottom:2px solid var(--ink);font-size:13px;font-weight:700}
+  .top .in{max-width:1000px;margin:0 auto;padding:10px 24px;display:flex;justify-content:space-between}
+  .top a{text-decoration:none} .top a:hover{text-decoration:underline}
+  main{max-width:1000px;margin:0 auto;padding:52px 24px 70px}
+  .ph{text-align:center}
+  .ph .k{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.2em}
+  .ph .k::after{content:"";display:block;width:56px;height:1.5px;background:var(--ink);margin:6px auto 0}
+  .ph h1{margin-top:14px;font-weight:900;font-size:clamp(28px,4.6vw,44px);letter-spacing:-.02em}
+  .ph p{margin-top:10px;font-size:15px;font-weight:500;color:#333;line-height:1.7}
+  .back{display:block;text-align:center;margin-top:56px;font-size:13px;font-weight:700}
+  @media (max-width:720px){ main{padding:36px 16px 50px} }
+
+  .book{position:relative;max-width:700px;margin:40px auto 0;background:#fffdf4;border:2.5px solid var(--ink);border-radius:6px 14px 14px 6px;
+        box-shadow:8px 9px 0 var(--ink);padding:44px 44px 60px 84px;min-height:460px;
+        background-image:linear-gradient(90deg,transparent 62px,#f29a9a 62px,#f29a9a 64px,transparent 64px),
+                         repeating-linear-gradient(#fffdf4 0 41px,#b9d3ea 41px 42px);background-position:0 0,0 18px}
+  .book::before{content:"";position:absolute;left:18px;top:30px;bottom:30px;width:18px;
+        background:radial-gradient(circle,#ddd 0 5px,#111 5px 6.5px,transparent 7px) 0 0/18px 42px repeat-y}
+  .entry{font-family:"Nanum Pen Script","Gaegu",cursive;color:#1e2f6b}
+  .entry .d{font-size:40px;line-height:42px}
+  .entry .t{font-size:34px;line-height:42px;margin-top:42px;white-space:pre-line}
+  .sign{position:absolute;right:40px;bottom:24px;font-family:"Nanum Pen Script",cursive;font-size:26px;color:#1e2f6b;transform:rotate(-4deg)}
+  .nav{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:28px;font-weight:800;font-size:14px}
+  .nav button{width:38px;height:32px;border:2px solid var(--ink);background:#fff;border-radius:5px;font-size:16px;font-weight:900;cursor:pointer}
+  .nav button:disabled{opacity:.3;cursor:default}
+  @media (max-width:720px){ .book{padding:30px 20px 56px 62px} .book{background-image:linear-gradient(90deg,transparent 46px,#f29a9a 46px,#f29a9a 48px,transparent 48px),repeating-linear-gradient(#fffdf4 0 41px,#b9d3ea 41px 42px)}
+    .book::before{left:12px} .entry .d{font-size:34px} .entry .t{font-size:29px} }
+
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a href="index.html#about">← Bopil Choi</a><span>랜덤 일기</span></div></div>
+<main>
+
+<div class="ph"><span class="k">RANDOM DIARY</span><h1>랜덤 일기</h1></div>
+<div class="book"><div class="entry" id="entry"></div><div class="sign">— 보필</div></div>
+<div class="nav" id="nav"></div>
+
+<a class="back" href="index.html#about">← 홈으로 돌아가기</a>
+</main>
+<script>
+
+/* ============================================================
+   ✏️ 여기만 고치면 됩니다 (맨 위가 가장 최근 일기)
+   ============================================================ */
+const DIARY = [
+  { date:"2026.11.30", text:"홈페이지를 만들어보고 있다..." },
+];
+/* ============================================================ */
+let i = 0;
+const entry = document.getElementById("entry"), nav = document.getElementById("nav");
+function draw(){
+  entry.innerHTML = `<div class="d">${DIARY[i].date}</div><div class="t">${DIARY[i].text}</div>`;
+  if (DIARY.length > 1) {
+    nav.innerHTML = `<button data-d="1" ${i===DIARY.length-1?"disabled":""}>←</button><span>${DIARY.length - i} / ${DIARY.length}</span><button data-d="-1" ${i===0?"disabled":""}>→</button>`;
+    nav.querySelectorAll("button").forEach(b => b.onclick = () => { i += +b.dataset.d; draw(); });
+  }
+}
+draw();
+
+</script>
+</body>
+</html>

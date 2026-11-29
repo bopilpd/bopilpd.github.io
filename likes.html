@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>좋아하는 것들 — Bopil Choi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{ --ink:#111; --green:#56bf94; --blue:#9dd6ea; --yellow:#ffd84a; --peach:#e99f62;
+         --sans:Pretendard,-apple-system,system-ui,sans-serif; --display:"Fraunces",Georgia,serif; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#fbf8f1;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+  a{color:inherit}
+  .top{background:var(--yellow);border-bottom:2px solid var(--ink);font-size:13px;font-weight:700}
+  .top .in{max-width:1000px;margin:0 auto;padding:10px 24px;display:flex;justify-content:space-between}
+  .top a{text-decoration:none} .top a:hover{text-decoration:underline}
+  main{max-width:1000px;margin:0 auto;padding:52px 24px 70px}
+  .ph{text-align:center}
+  .ph .k{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.2em}
+  .ph .k::after{content:"";display:block;width:56px;height:1.5px;background:var(--ink);margin:6px auto 0}
+  .ph h1{margin-top:14px;font-weight:900;font-size:clamp(28px,4.6vw,44px);letter-spacing:-.02em}
+  .ph p{margin-top:10px;font-size:15px;font-weight:500;color:#333;line-height:1.7}
+  .back{display:block;text-align:center;margin-top:56px;font-size:13px;font-weight:700}
+  @media (max-width:720px){ main{padding:36px 16px 50px} }
+
+  .wall{margin:40px -24px 0;padding:56px 24px 64px;background:#f6e7d4;border-top:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);
+        background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.025) 0 2px,transparent 2px 90px)}
+  .gal{display:grid;grid-template-columns:repeat(4,1fr);gap:40px 30px;max-width:920px;margin:0 auto;align-items:start}
+  .art{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--ink)}
+  .art:nth-child(2){margin-top:34px} .art:nth-child(4){margin-top:18px}
+  .wire{width:2px;height:26px;background:#6b5a46;position:relative}
+  .wire::before{content:"";position:absolute;top:-6px;left:-4px;width:10px;height:10px;border-radius:50%;background:#c9a35a;border:2px solid var(--ink)}
+  .gilt{width:100%;padding:14px;border-radius:4px;
+        background:linear-gradient(135deg,#f3d27a,#b8862b 30%,#f7dc8c 50%,#a8761f 72%,#e9c46a);
+        box-shadow:0 10px 18px rgba(80,50,10,.35),inset 0 0 0 2px #6b4a12,inset 0 0 0 5px rgba(255,255,255,.25);transition:transform .25s}
+  .art:nth-child(odd) .gilt{transform:rotate(-1.5deg)} .art:nth-child(even) .gilt{transform:rotate(1.2deg)}
+  .art:hover .gilt{transform:rotate(0) translateY(-4px)}
+  .mat{background:#fffdf7;padding:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),inset 2px 2px 6px rgba(0,0,0,.12)}
+  .mat .pic{aspect-ratio:4/5;overflow:hidden;background:#fff;border:1px solid rgba(0,0,0,.2)}
+  .mat .pic img,.mat .pic svg{width:100%;height:100%;object-fit:cover;display:block}
+  .plaque{margin-top:16px;min-width:70%;text-align:center;padding:7px 12px 8px;background:#fff;border:2px solid var(--ink);border-radius:3px;box-shadow:2px 3px 0 var(--ink)}
+  .plaque b{display:block;font-size:15px;font-weight:900}
+  .plaque small{display:block;margin-top:2px;font-size:11.5px;color:#555;font-weight:600}
+  @media (max-width:820px){
+    .wall{margin:34px -16px 0;padding:40px 16px 48px}
+    .gal{grid-template-columns:1fr 1fr;gap:34px 20px}
+    .art:nth-child(n){margin-top:0} .art:nth-child(even){margin-top:26px}
+    .gilt{padding:10px} .mat{padding:8px}
+  }
+
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a href="index.html#about">← Bopil Choi</a><span>좋아하는 것들</span></div></div>
+<main>
+
+<div class="ph"><span class="k">THINGS I LOVE</span><h1>좋아하는 것들</h1><p>그의 작은 미술관.</p></div>
+<div class="wall"><div class="gal" id="gal"></div></div>
+
+<a class="back" href="index.html#about">← 홈으로 돌아가기</a>
+</main>
+<script>
+
+/* ============================================================
+   ✏️ 여기만 고치면 됩니다
+   img : 사진 경로 (예: "img/like_burger.jpg"). 비우면 아래 icon 그림이 나옵니다.
+   icon: burger / bread / tv / coffee   link: 누르면 갈 주소 (없으면 "")
+   ============================================================ */
+const LIKES = [
+  { title:"햄버거", note:"하루 한 끼는 버거",       img:"", icon:"burger", link:"" },
+  { title:"빵",     note:"소금빵이면 더 좋음",      img:"", icon:"bread",  link:"" },
+  { title:"프렌즈", note:"백 번 봐도 웃김",          img:"", icon:"tv",     link:"https://www.youtube.com/@Friends" },
+  { title:"커피",   note:"편집실의 연료",            img:"", icon:"coffee", link:"" },
+];
+/* ============================================================ */
+const BG = { burger:"#ffe9a8", bread:"#fde0c8", tv:"#cfe8f3", coffee:"#e3f2e6" };
+const ICON = {
+  burger:`<path d="M20 52c0-17 14-26 30-26s30 9 30 26z" fill="#e8a24a" stroke="#111" stroke-width="2.5"/>
+    <g fill="#fff6d8"><ellipse cx="38" cy="38" rx="1.8" ry="1"/><ellipse cx="50" cy="34" rx="1.8" ry="1"/><ellipse cx="62" cy="39" rx="1.8" ry="1"/><ellipse cx="45" cy="44" rx="1.8" ry="1"/><ellipse cx="57" cy="45" rx="1.8" ry="1"/></g>
+    <path d="M17 56q8 6 16 0t17 0 17 0 16 0" fill="#7cc35a" stroke="#111" stroke-width="2.5"/>
+    <path d="M19 60h62l-6 7H25z" fill="#ffd23f" stroke="#111" stroke-width="2.5"/>
+    <rect x="18" y="64" width="64" height="10" rx="5" fill="#7a3e1d" stroke="#111" stroke-width="2.5"/>
+    <path d="M20 78h60c0 7-6 10-14 10H34c-8 0-14-3-14-10z" fill="#e8a24a" stroke="#111" stroke-width="2.5"/>`,
+  bread:`<path d="M18 70c-4-20 8-34 32-34s36 14 32 34c-1 6-6 10-12 10H30c-6 0-11-4-12-10z" fill="#d98a3d" stroke="#111" stroke-width="2.5"/>
+    <path d="M32 50q6 8 2 18M50 46q6 9 2 22M68 50q6 8 2 18" stroke="#8a4a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <g fill="#fff"><circle cx="40" cy="44" r="1.2"/><circle cx="58" cy="42" r="1.2"/><circle cx="64" cy="58" r="1.2"/><circle cx="28" cy="60" r="1.2"/></g>`,
+  tv:`<path d="M38 22l12 10 12-10" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="16" y="32" width="68" height="48" rx="8" fill="#e9603f" stroke="#111" stroke-width="2.5"/>
+    <rect x="22" y="38" width="44" height="36" rx="5" fill="#9fd8f2" stroke="#111" stroke-width="2.5"/>
+    <circle cx="76" cy="46" r="4" fill="#ffd23f" stroke="#111" stroke-width="2"/><circle cx="76" cy="60" r="4" fill="#fff" stroke="#111" stroke-width="2"/>
+    <path d="M36 56q8 8 16 0" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="37" cy="50" r="2" fill="#111"/><circle cx="51" cy="50" r="2" fill="#111"/>`,
+  coffee:`<path d="M40 18q-5 6 0 12M52 16q-5 7 0 14" stroke="#9a8a7a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M24 36h48l-5 42a6 6 0 0 1-6 5H35a6 6 0 0 1-6-5z" fill="#fff" stroke="#111" stroke-width="2.5"/>
+    <path d="M26 48h44l-2 18H28z" fill="#56bf94" stroke="#111" stroke-width="2"/>
+    <path d="M72 44h6a8 8 0 0 1 0 16h-8" fill="none" stroke="#111" stroke-width="2.5"/>
+    <rect x="21" y="30" width="54" height="8" rx="3" fill="#7a3e1d" stroke="#111" stroke-width="2.5"/>`,
+};
+document.getElementById("gal").innerHTML = LIKES.map(l => {
+  const pic = l.img ? `<img src="${l.img}" alt="${l.title}" loading="lazy">`
+    : `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="${BG[l.icon]||"#fff"}"/>${ICON[l.icon]||""}</svg>`;
+  const tag = l.link ? `a href="${l.link}" target="_blank" rel="noopener"` : "div";
+  return `<${tag} class="art"><div class="wire"></div><div class="gilt"><div class="mat"><div class="pic">${pic}</div></div></div>
+    <div class="plaque"><b>${l.title}</b><small>${l.note}</small></div></${l.link ? "a" : "div"}>`;
+}).join("");
+
+</script>
+</body>
+</html>

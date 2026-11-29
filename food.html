@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>그의 추천 맛집 — Bopil Choi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{ --ink:#111; --green:#56bf94; --blue:#9dd6ea; --yellow:#ffd84a; --peach:#e99f62;
+         --sans:Pretendard,-apple-system,system-ui,sans-serif; --display:"Fraunces",Georgia,serif; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#fbf8f1;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+  a{color:inherit}
+  .top{background:var(--yellow);border-bottom:2px solid var(--ink);font-size:13px;font-weight:700}
+  .top .in{max-width:1000px;margin:0 auto;padding:10px 24px;display:flex;justify-content:space-between}
+  .top a{text-decoration:none} .top a:hover{text-decoration:underline}
+  main{max-width:1000px;margin:0 auto;padding:52px 24px 70px}
+  .ph{text-align:center}
+  .ph .k{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.2em}
+  .ph .k::after{content:"";display:block;width:56px;height:1.5px;background:var(--ink);margin:6px auto 0}
+  .ph h1{margin-top:14px;font-weight:900;font-size:clamp(28px,4.6vw,44px);letter-spacing:-.02em}
+  .ph p{margin-top:10px;font-size:15px;font-weight:500;color:#333;line-height:1.7}
+  .back{display:block;text-align:center;margin-top:56px;font-size:13px;font-weight:700}
+  @media (max-width:720px){ main{padding:36px 16px 50px} }
+
+  .regions{margin:40px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:820px}
+  .regions button{font-family:var(--sans);font-size:15px;font-weight:800;padding:10px 18px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;cursor:pointer;box-shadow:3px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+  .regions button:hover{transform:translate(1px,1px);box-shadow:2px 3px 0 var(--ink)}
+  .regions button.on{background:var(--green)}
+  .regions button i{font-style:normal;font-size:11px;font-weight:700;color:#555;margin-left:4px}
+  .regions button.empty{opacity:.45}
+  .list{margin:44px auto 0;max-width:820px}
+  .list h2{font-size:24px;font-weight:900;margin-bottom:16px;display:flex;align-items:baseline;gap:10px}
+  .list h2 small{font-size:13px;font-weight:600;color:#666}
+  .shop{background:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:20px 22px;margin-bottom:16px;box-shadow:5px 6px 0 var(--ink)}
+  .shop .nm{font-size:20px;font-weight:900}
+  .shop dl{display:grid;grid-template-columns:76px 1fr;gap:8px 10px;margin-top:12px;font-size:14.5px;line-height:1.6}
+  .shop dt{font-weight:800;color:#555}
+  .shop dd{font-weight:500}
+  .shop .rv{font-style:italic}
+  .map{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:8px 16px;border-radius:99px;background:#03c75a;color:#fff;text-decoration:none;font-size:13.5px;font-weight:800;border:2px solid var(--ink)}
+  .map:hover{filter:brightness(1.08)}
+  .none{text-align:center;padding:40px 0;color:#777;font-weight:600}
+  .hint{text-align:center;color:#777;font-weight:600;margin-top:36px}
+
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a href="index.html#about">← Bopil Choi</a><span>그의 추천 맛집</span></div></div>
+<main>
+
+<div class="ph"><span class="k">FOOD MAP</span><h1>그의 추천 맛집</h1><p>지역을 고르세요.</p></div>
+<div class="regions" id="regions"></div>
+<div class="list" id="list"><p class="hint">↑ 지역 버튼을 누르면 맛집 목록이 나와요</p></div>
+
+<a class="back" href="index.html#about">← 홈으로 돌아가기</a>
+</main>
+<script>
+
+/* ============================================================
+   ✏️ 여기만 고치면 됩니다
+   name: 상호명 / addr: 주소 / menu: 추천 메뉴 / review: 내 리뷰
+   map : 네이버 지도 링크 (비우면 상호명+주소로 자동 검색)
+   ⚠️ 지금 들어 있는 건 전부 테스트용 예시입니다.
+   ============================================================ */
+const FOOD = {
+  "서울": [
+    { name:"(예시) 보필 국밥", addr:"서울 마포구 ○○로 12", menu:"순대국밥", review:"편집 끝나고 새벽 4시에 먹으면 눈물 나는 맛.", map:"" },
+    { name:"(예시) 목동 버거집", addr:"서울 양천구 ○○로 34", menu:"치즈버거, 감자튀김", review:"SBS 근처 점심 1순위.", map:"" },
+  ],
+  "부산": [
+    { name:"(예시) 해운대 밀면", addr:"부산 해운대구 ○○로 56", menu:"물밀면", review:"여름 촬영 때 매일 갔다.", map:"" },
+  ],
+  "인천": [], "대구": [], "광주": [], "대전": [], "울산": [], "세종": [],
+  "경기": [
+    { name:"(예시) 일산 칼국수", addr:"경기 고양시 일산동구 ○○로 78", menu:"바지락칼국수", review:"세트장 앞에서 먹던 그 맛.", map:"" },
+  ],
+  "강원": [], "충북": [],
+  "충남": [
+    { name:"(예시) 서산 게국지집", addr:"충남 서산시 ○○로 90", menu:"게국지", review:"고향의 맛. 설명 생략.", map:"" },
+  ],
+  "전북": [], "전남": [], "경북": [], "경남": [],
+  "제주": [
+    { name:"(예시) 제주 고기국수", addr:"제주 제주시 ○○로 11", menu:"고기국수", review:"공항 가기 전 마지막 코스.", map:"" },
+  ],
+};
+/* ============================================================ */
+const regions = document.getElementById("regions"), list = document.getElementById("list");
+regions.innerHTML = Object.keys(FOOD).map(r =>
+  `<button data-r="${r}" class="${FOOD[r].length ? "" : "empty"}">${r}<i>${FOOD[r].length || ""}</i></button>`).join("");
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function show(r){
+  regions.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.r === r));
+  const arr = FOOD[r];
+  list.innerHTML = `<h2>${r}<small>${arr.length}곳</small></h2>` + (arr.length ? arr.map(f => {
+    const url = f.map || "https://map.naver.com/p/search/" + encodeURIComponent(f.name.replace(/^\(예시\)\s*/,"") + " " + f.addr);
+    return `<div class="shop"><div class="nm">${esc(f.name)}</div>
+      <dl><dt>주소</dt><dd>${esc(f.addr)}</dd><dt>추천 메뉴</dt><dd>${esc(f.menu)}</dd><dt>한줄평</dt><dd class="rv">“${esc(f.review)}”</dd></dl>
+      <a class="map" href="${url}" target="_blank" rel="noopener">N 네이버 지도에서 보기</a></div>`;
+  }).join("") : `<p class="none">아직 등록된 맛집이 없어요. 곧 채웁니다.</p>`);
+  list.scrollIntoView({behavior:"smooth", block:"start"});
+}
+regions.querySelectorAll("button").forEach(b => b.onclick = () => show(b.dataset.r));
+
+</script>
+</body>
+</html>

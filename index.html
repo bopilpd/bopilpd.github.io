@@ -56,6 +56,9 @@
   .frame .pic{aspect-ratio:1;border:2px solid var(--ink);overflow:hidden;background:#eee;transition:transform .25s}
   .frame:hover .pic{transform:translateY(-4px) rotate(-1deg)}
   .frame .pic img,.frame .pic svg{width:100%;height:100%;object-fit:cover;display:block}
+  .frame .pic.framed{background:var(--fc);padding:9%;position:relative}
+  .frame .pic.framed img{border:2px solid var(--ink);box-shadow:inset 0 0 0 4px #fff}
+  .frame .pic.framed::after{content:"";position:absolute;inset:5%;border:1.5px dashed rgba(17,17,17,.35);pointer-events:none}
   .frame h3{margin-top:14px;font-size:15px;font-weight:800;line-height:1.4}
   .frame small{display:block;margin-top:2px;font-size:13px;font-weight:600;color:#333}
   .pager{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:40px;font-size:13px;font-weight:700}
@@ -199,12 +202,12 @@ const BIO = [
 
 // img: 액자 사진 경로 (예: "img/about1.jpg")   link: 누르면 넘어갈 페이지
 const ABOUT_FRAMES = [
-  { title: "그는 누구인가",   img: "", link: "who.html" },
-  { title: "사진들",          img: "", link: "#" },
-  { title: "영상들",          img: "", link: "#" },
-  { title: "좋아하는 것들",   img: "", link: "#" },
-  { title: "그의 투자 현황",  img: "", link: "#" },
-  { title: "랜덤 일기장",     img: "", link: "#" },
+  { title: "그는 누구인가",     img: "img/who.jpg", frame: "#ffd84a", link: "who.html" },
+  { title: "랜덤 앨범",         img: "", link: "album.html" },
+  { title: "그의 추천 맛집",    img: "", link: "food.html" },
+  { title: "주식 투자 현황",    img: "", link: "stocks.html" },
+  { title: "좋아하는 것들",     img: "", link: "likes.html" },
+  { title: "랜덤 일기",         img: "", link: "diary.html" },
 ];
 
 const TV_FRAMES = [
@@ -268,7 +271,7 @@ function frames(boxId, pagerId, items, offset){
       const ext = it.link && it.link.startsWith("http");
       return `<a class="frame" href="${it.link || "#"}" ${ext ? 'target="_blank" rel="noopener"' : ""}>
         <span class="no">No.${String(n+1).padStart(2,"0")}</span>
-        <div class="pic">${it.img ? `<img src="${it.img}" alt="" loading="lazy">` : art(n + offset)}</div>
+        <div class="pic${it.frame ? " framed" : ""}" ${it.frame ? `style="--fc:${it.frame}"` : ""}>${it.img ? `<img src="${it.img}" alt="" loading="lazy">` : art(n + offset)}</div>
         <h3>${it.title}</h3>${it.sub ? `<small>${it.sub}</small>` : ""}</a>`;
     }).join("");
     box.querySelectorAll('a[href="#"]').forEach(a => a.addEventListener("click", e => e.preventDefault()));
