@@ -2,310 +2,945 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Bopil Choi</title>
-<meta name="description" content="SBS 예능 PD 최보필">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Fraunces:opsz,wght@9..144,900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<meta name="description" content="SBS 예능 PD 최보필의 책상">
+<link rel="preload" href="fonts/ms_sans_serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
 <style>
-  :root{
-    --green:#56bf94; --green2:#4fae86; --blue:#9dd6ea; --peach:#e99f62; --yellow:#ffd84a; --ink:#111; --white:#fff;
-    --serif:"DM Serif Display",Georgia,"Times New Roman",serif;
-    --display:"Fraunces","Cooper Black",Georgia,serif;
-    --sans:Pretendard,-apple-system,system-ui,sans-serif;
-  }
+  /* Retro Windows 폰트: 영문 = MS Sans Serif(Win95/98), 한글 = Galmuri11 (둘 다 fonts/ 폴더) */
+  @font-face{font-family:"W98";font-weight:400;font-display:swap;src:url(fonts/ms_sans_serif.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193}
+  @font-face{font-family:"W98";font-weight:700;font-display:swap;src:url(fonts/ms_sans_serif_bold.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193}
+  @font-face{font-family:"W98";font-weight:400;font-display:swap;src:url(fonts/Galmuri11.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+AC00-D7A3,U+FF00-FFEF,U+25A0-25FF}
+  @font-face{font-family:"W98";font-weight:700;font-display:swap;src:url(fonts/Galmuri11-Bold.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+AC00-D7A3,U+FF00-FFEF,U+25A0-25FF}
+  :root{--blue:#3651d4;--deep:#1b2766;--ivory:#efebe2;--paper:#f6f3ec;--accent:#ffd84a;
+        --retro:"W98",monospace;--serif:var(--retro);--mono:var(--retro);--sans:var(--retro);--pixel:var(--retro)}
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{font-family:var(--sans);color:var(--ink);background:var(--white);-webkit-font-smoothing:antialiased}
-  a{color:inherit;text-decoration:none}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+  i,em{font-synthesis:none}
+  html,body{height:100%;overflow:hidden;background:var(--blue);color:var(--ivory);font-family:var(--retro);-webkit-font-smoothing:none;-moz-osx-font-smoothing:unset;font-smooth:never}
+  button,input,textarea,select{font-family:inherit}
+  a{color:inherit}
+  .mono{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  canvas{display:block;outline:none;touch-action:none}
+  #c{position:fixed;inset:0}
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.22;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-  /* 공지 띠 */
-  .ticker{background:var(--yellow);color:var(--ink);border-bottom:2px solid var(--ink);font-size:12px;font-weight:600;height:30px;overflow:hidden;white-space:nowrap;display:flex;align-items:center}
-  .ticker span{display:inline-block;padding-left:100%;animation:tk 26s linear infinite}
-  @keyframes tk{to{transform:translateX(-100%)}}
+  header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:flex-start;padding:26px 32px;pointer-events:none;transition:opacity .4s}
+  header > *{pointer-events:auto}
+  .who b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1}
+  .who span{opacity:.75}
+  header nav{display:flex;gap:22px}
+  header nav a{cursor:pointer;text-transform:none;border-bottom:1px solid transparent}
+  header nav a:hover{border-color:var(--ivory)}
+  .foot{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:22px 32px;color:var(--deep);pointer-events:none;transition:opacity .4s}
+  .foot > *{pointer-events:auto}
+  .air{display:flex;align-items:center;gap:8px}
+  .air i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:bl 1.4s steps(1) infinite}
+  @keyframes bl{50%{opacity:.15}}
+  #creditsBtn,#soundBtn{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .foot .r{display:flex;gap:18px}
+  body.inos header, body.inos .foot{opacity:0;pointer-events:none}
 
-  /* ① 첫 화면 */
-  .hero{background:var(--green);padding-bottom:44px}
-  header{display:flex;align-items:center;justify-content:space-between;height:76px}
-  header .tag{font-size:13px;font-weight:600}
-  header nav{display:flex;gap:22px;font-size:13px;font-weight:700;letter-spacing:.04em}
-  header nav a:hover{text-decoration:underline;text-underline-offset:4px}
-  .title{position:relative;z-index:2;text-align:center;padding:0;margin-bottom:-0.42em;font-size:clamp(56px,11vw,140px);pointer-events:none}
-  .title h1{display:inline-block;font-family:var(--display);font-weight:900;font-size:1em;line-height:1;letter-spacing:-.01em;color:#fff;
-            -webkit-text-stroke:.07em var(--ink);paint-order:stroke fill;
-            text-shadow:.045em .055em 0 var(--ink);transform:rotate(-2deg)}
-  .stage{position:relative;border:3px solid var(--ink);border-radius:6px;background:#fff}
-  .stage img{display:block;width:100%;height:auto;border-radius:3px}
+  #tip{position:fixed;z-index:20;pointer-events:none;background:var(--deep);color:var(--ivory);padding:7px 11px;opacity:0;transform:translate(14px,14px);transition:opacity .15s;white-space:nowrap}
+  #tip small{display:block;opacity:.6;font-size:10px;margin-bottom:2px}
+  #tip b{font-family:var(--sans);font-size:13.5px;font-weight:600;letter-spacing:0;text-transform:none}
 
+  #credits{position:fixed;right:24px;bottom:62px;z-index:55;font-family:var(--sans);width:min(380px,calc(100% - 48px));background:var(--paper);color:var(--deep);padding:20px 22px 18px;
+           box-shadow:0 0 0 1px var(--deep),6px 6px 0 var(--deep);display:none}
+  #credits.on{display:block}
+  #credits h4{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin-bottom:12px;display:flex;justify-content:space-between}
+  #credits h4 span{cursor:pointer}
+  #credits li{list-style:none;font-size:13px;line-height:1.7;padding:6px 0;border-top:1px solid rgba(27,39,102,.15)}
+  #credits a{color:var(--blue)}
 
-  /* 섹션 공통 */
-  section{padding:84px 0 96px}
-  .kicker{display:block;text-align:center;font-size:10px;font-weight:800;letter-spacing:.2em}
-  .kicker::after{content:"";display:block;width:56px;height:1.5px;background:var(--ink);margin:6px auto 0}
-  .h2{margin-top:14px;text-align:center;font-weight:900;font-size:clamp(28px,4.4vw,44px);letter-spacing:-.02em;line-height:1.25}
-  .sub{margin:14px auto 0;max-width:560px;text-align:center;font-size:15px;line-height:1.85;font-weight:500}
+  /* 액자 보기 */
+  #frameUI{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:40;display:none;gap:10px;align-items:center;color:var(--ivory)}
+  #frameUI.on{display:flex}
+  #frameUI button{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:var(--paper);color:var(--deep);border:1.5px solid var(--deep);box-shadow:3px 3px 0 var(--deep);padding:8px 14px;cursor:pointer}
+  #frameUI span{font-family:var(--mono);font-size:11px}
+  body.inframe header, body.inframe .foot{opacity:0;pointer-events:none}
+  /* ══════════ 모니터 속 바탕화면 (레트로 웹코어) ══════════ */
+  #os{position:fixed;inset:0;z-index:30;display:none;font-family:var(--pixel);font-size:12px;color:var(--deep);
+      background:var(--blue);overflow:hidden;opacity:0;transition:opacity .5s}
+  #os.on{display:block}
+  #os.show{opacity:1}
+  #os .sky{position:absolute;inset:0;pointer-events:none}
+  #os .scan{position:absolute;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,40,.07) 0 1px,transparent 1px 3px)}
+  #os .bigname{position:absolute;right:5%;bottom:13%;text-align:right;color:var(--ivory);pointer-events:none;opacity:.95}
+  #os .bigname b{display:block;font-family:var(--pixel);font-size:clamp(40px,7vw,84px);line-height:1;letter-spacing:-.02em;text-shadow:4px 4px 0 var(--deep)}
+  #os .bigname span{font-size:13px;letter-spacing:.2em}
 
-  /* 액자 줄 */
-  .frames{margin-top:48px;display:grid;grid-template-columns:repeat(4,1fr)}
-  .frame{position:relative;padding:0 22px 0 30px;border-left:1.5px solid var(--ink);display:block;cursor:pointer}
-  .frame:first-child{border-left:0}
-  .frame .no{position:absolute;left:6px;top:0;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:800;letter-spacing:.08em}
-  .frame .pic{aspect-ratio:1;border:2px solid var(--ink);overflow:hidden;background:#eee;transition:transform .25s}
-  .frame:hover .pic{transform:translateY(-4px) rotate(-1deg)}
-  .frame .pic img,.frame .pic svg{width:100%;height:100%;object-fit:cover;display:block}
-  .frame .pic.framed{background:var(--fc);padding:9%;position:relative}
-  .frame .pic.framed img{border:2px solid var(--ink);box-shadow:inset 0 0 0 4px #fff}
-  .frame .pic.framed::after{content:"";position:absolute;inset:5%;border:1.5px dashed rgba(17,17,17,.35);pointer-events:none}
-  .frame h3{margin-top:14px;font-size:15px;font-weight:800;line-height:1.4}
-  .frame small{display:block;margin-top:2px;font-size:13px;font-weight:600;color:#333}
-  .pager{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:40px;font-size:13px;font-weight:700}
-  .pager button{width:34px;height:30px;border:2px solid var(--ink);background:#fff;border-radius:4px;font-size:16px;font-weight:800;cursor:pointer}
-  .pager button:disabled{opacity:.3;cursor:default}
-  .pager .line{width:56px;height:1.5px;background:var(--ink)}
+  .dico{position:absolute;width:96px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px;text-align:center;cursor:pointer;color:var(--ivory)}
+  .dico svg{width:44px;height:44px;filter:drop-shadow(2px 2px 0 rgba(27,39,102,.8))}
+  .dico span{font-size:12px;line-height:1.3;padding:1px 4px;text-shadow:1px 1px 0 var(--deep)}
+  .dico:hover span{background:var(--ivory);color:var(--deep);text-shadow:none}
 
-  /* ③ TV Show (하늘색) */
-  #tv{background:var(--blue)}
-  #tv .frame{border-left-color:rgba(17,17,17,.6)}
-  #tv .frame .pic{background:#fff}
+  .w{position:absolute;display:flex;flex-direction:column;background:var(--paper);border:2px solid var(--deep);box-shadow:6px 6px 0 var(--deep);border-radius:6px;min-width:260px;max-height:calc(100% - 70px);
+     animation:pop .16s ease-out}
+  @keyframes pop{from{transform:scale(.92);opacity:0}}
+  .tb{flex:none;height:30px;display:flex;align-items:center;gap:8px;padding:0 8px;border-bottom:2px solid var(--deep);cursor:grab;touch-action:none;
+      background:repeating-linear-gradient(0deg,var(--paper) 0 2px,var(--deep) 2px 3px) 0 8px/100% 14px no-repeat,var(--paper);border-radius:4px 4px 0 0}
+  .tb .dots{display:flex;gap:5px}
+  .tb .dots b{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--deep);background:var(--paper);cursor:pointer}
+  .tb .dots b.x:hover{background:var(--accent)}
+  .tb .dots b.m:hover{background:var(--ivory)}
+  .tb .t{margin:0 auto;padding:0 10px;background:var(--paper);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb .t svg{width:16px;height:16px;flex:none}
+  .wc{flex:1;overflow:auto;padding:16px 18px 18px}
+  .sb{flex:none;border-top:1.5px solid var(--deep);padding:4px 10px;font-size:11px;display:flex;justify-content:space-between;opacity:.85}
 
-  /* ④ Software (초록) */
-  #software{background:var(--green)}
-  .apps{margin-top:48px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
-  .app{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:28px 28px 30px;box-shadow:7px 8px 0 var(--ink)}
-  .app .top{display:flex;align-items:center;gap:16px}
-  .app .ico{width:64px;height:64px;flex:none;border:2.5px solid var(--ink);border-radius:14px;overflow:hidden}
-  .app .ico svg{width:100%;height:100%;display:block}
-  .app h3{font-size:21px;font-weight:900;letter-spacing:-.01em}
-  .app h3 span{display:block;font-family:var(--serif);font-weight:400;font-size:17px;letter-spacing:0;color:#444}
-  .dl{display:inline-flex;align-items:center;gap:8px;margin-top:20px;background:var(--ink);color:#fff;font-weight:800;font-size:14px;padding:11px 22px;border-radius:99px}
-  .dl:hover{background:#333}
-  .dl small{font-weight:600;opacity:.7;font-size:12px}
-  .app p{margin-top:18px;font-size:14.5px;line-height:1.9;font-weight:500}
+  .files{display:flex;flex-wrap:wrap;gap:16px 8px;padding:4px}
+  .fi{width:104px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px;text-align:center;cursor:pointer;border:1.5px dashed transparent;border-radius:4px}
+  .fi svg{width:44px;height:44px}
+  .fi span{font-size:12px;line-height:1.35;word-break:keep-all}
+  .fi:hover{border-color:var(--deep);background:#ebe6da}
+  .empty{padding:30px 10px;text-align:center;opacity:.7;line-height:1.9}
 
-  /* ⑤ 연락처 */
-  #contact{background:#fff}
-  .links{margin-top:40px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
-  .btn{display:flex;align-items:center;gap:10px;min-width:220px;justify-content:center;padding:16px 26px;border:3px solid var(--ink);border-radius:99px;font-weight:800;font-size:16px;box-shadow:5px 6px 0 var(--ink);transition:transform .15s,box-shadow .15s}
-  .btn:hover{transform:translate(2px,2px);box-shadow:3px 4px 0 var(--ink)}
-  .btn svg{width:22px;height:22px}
-  .btn.ig{background:linear-gradient(45deg,#ffd16a,#f56d6d 45%,#c45bd8)}
-  .btn.mail{background:var(--peach)}
-  .mailtxt{text-align:center;margin-top:18px;font-size:15px;font-weight:600}
-  .mailtxt a{text-decoration:underline;text-underline-offset:4px}
+  .xbtn{display:inline-flex;align-items:center;gap:8px;font-family:var(--pixel);font-size:12px;padding:7px 16px;background:var(--paper);color:var(--deep);border:1.5px solid var(--deep);box-shadow:3px 3px 0 var(--deep);cursor:pointer;text-decoration:none}
+  .xbtn:hover{background:var(--deep);color:var(--paper)}
+  .xbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--deep)}
+  .xbtn.go{background:var(--blue);color:var(--paper)}
 
-  footer{background:var(--ink);color:#bbb;text-align:center;font-size:12px;padding:26px 0;letter-spacing:.04em}
-  footer b{font-family:var(--serif);font-weight:400;color:#fff;font-size:18px;margin-right:6px}
+  /* About me = 메모장 */
+  .bio{font-family:var(--retro);font-size:15.5px;line-height:1.65;color:#1d2240}
+  .bio h1{font-family:var(--pixel);font-size:26px;letter-spacing:.04em;color:var(--deep)}
+  .bio .dek{font-style:normal;margin:4px 0 14px;color:#4a5080}
+  .bio p{margin:0 0 .8em}
+  .bio .solo{text-align:center;font-weight:bold;font-style:normal}
+  .bio .aside{text-align:center;font-style:normal;color:#666;margin-top:-.5em}
+  .more{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--deep);text-align:center}
+  .more p{font-style:normal;margin-bottom:10px}
 
-  @media (max-width:820px){
-    .wrap{padding:0 16px}
-    header{height:60px}
-    header .tag{display:none}
-    header nav{gap:14px;font-size:12px;margin:0 auto}
-    .title{font-size:clamp(48px,14vw,84px);margin-top:6px}
-    section{padding:60px 0 70px}
-    .frames{grid-template-columns:repeat(2,1fr);row-gap:30px}
-    .frame{padding:0 10px 0 22px}
-    .frame:nth-child(3){border-left:0}
-    .apps{grid-template-columns:1fr}
-    .app{padding:22px 20px 24px}
-    .sub{font-size:14px}
+  /* 실행 파일 */
+  .load{padding:24px 6px}
+  .bar{height:18px;border:1.5px solid var(--deep);padding:2px;margin-top:10px;display:flex;gap:2px;overflow:hidden}
+  .bar i{width:12px;flex:none;background:var(--blue);animation:fill .05s both}
+  .prog h2{font-family:var(--pixel);font-size:28px;margin:4px 0 2px}
+  .prog .meta{opacity:.75}
+  .prog .poster{margin:14px 0;height:150px;border:1.5px solid var(--deep);display:flex;align-items:center;justify-content:center;
+                background:repeating-linear-gradient(45deg,#e6e0d3 0 6px,var(--paper) 6px 12px);opacity:.9}
+  .prog .poster img{width:100%;height:100%;object-fit:cover}
+  .setup{display:flex;gap:16px}
+  .setup .side{width:120px;flex:none;border:1.5px solid var(--deep);background:var(--blue);display:flex;align-items:flex-end;justify-content:center;padding:12px 0;
+               background-image:radial-gradient(rgba(255,255,255,.25) 1px,transparent 1px);background-size:6px 6px}
+  .setup .side svg{width:64px;height:64px}
+  .setup h3{font-size:18px;margin-bottom:2px}
+  .setup .sub{opacity:.7;margin-bottom:10px}
+  .setup ul{list-style:none;line-height:1.9;margin-bottom:14px}
+  .setup li::before{content:"▸ ";color:var(--blue)}
+
+  /* Investing */
+  .inv .date{font-family:var(--pixel);font-size:34px;letter-spacing:.02em}
+  .inv img{display:block;width:100%;border:1.5px solid var(--deep);margin:10px 0 12px;image-rendering:auto}
+  .inv li{list-style:none;line-height:1.9}
+  .inv li::before{content:"* ";color:var(--blue)}
+  .inv .last{margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--deep)}
+
+  /* 에러 */
+  .err{display:flex;gap:14px;align-items:flex-start;line-height:1.7}
+  .err svg{width:36px;height:36px;flex:none}
+  .err + .btns{display:flex;justify-content:flex-end;margin-top:16px}
+
+  /* 작업표시줄 */
+  .task{position:absolute;left:0;right:0;bottom:0;height:40px;z-index:45;display:flex;align-items:center;gap:8px;padding:0 8px;background:var(--paper);border-top:2px solid var(--deep)}
+  .task .start{display:flex;align-items:center;gap:6px;font-family:var(--pixel);font-size:13px;padding:5px 12px;border:1.5px solid var(--deep);box-shadow:2px 2px 0 var(--deep);background:var(--paper);color:var(--deep);cursor:pointer}
+  .task .start:hover{background:var(--deep);color:var(--paper)}
+  .task .start i{width:9px;height:9px;border-radius:50%;background:var(--accent);border:1.5px solid var(--deep)}
+  .task .open{flex:1;display:flex;gap:4px;overflow:hidden}
+  .task .open span{font-size:11px;padding:4px 10px;border:1.5px solid var(--deep);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .task .tray{display:flex;gap:10px;align-items:center;padding:4px 10px;border:1.5px solid var(--deep);font-size:12px}
+
+  @media (max-width:760px){
+    header{padding:18px} header nav{flex-direction:column;align-items:flex-end;gap:8px;font-size:10px} .who b{font-size:26px}
+    .foot{padding:16px 18px} .foot .air{display:none}
+    #credits{right:12px;bottom:52px;width:calc(100% - 24px)}
+    .dico{width:84px}
+    .w{left:3%!important;width:94%!important;top:56px!important;max-height:calc(100% - 110px)}
+    #os .bigname{display:none}
+    .setup .side{display:none}
+    .task .open{display:none}
   }
 </style>
 </head>
 <body>
+<canvas id="c"></canvas>
+<div class="grain"></div>
 
-<div class="ticker"><span id="ticker"></span></div>
+<header>
+  <div class="who"><b>Bopil Choi</b><span class="mono">TV Producer — SBS</span></div>
+  <nav class="mono" id="nav"></nav>
+</header>
+<div id="tip" class="mono"></div>
+<div id="credits"><h4>CREDITS <span id="creditsX">✕</span></h4><ul id="creditsList"></ul></div>
 
-<!-- ① 첫 화면 -->
-<div class="hero">
-  <div class="wrap">
-    <header>
-      <div class="tag">SBS Producer · Director</div>
-      <nav><a href="#about">About</a><a href="#tv">TV Show</a><a href="#software">Software</a><a href="#contact">Contact</a></nav>
-    </header>
-    <div class="title"><h1>Bopil Choi</h1></div>
-    <div class="stage">
-      <picture>
-        <source media="(max-width:820px)" srcset="img/hero_m.jpg">
-        <img src="img/hero.jpg" alt="">
-      </picture>
-    </div>
-  </div>
+<div id="frameUI"></div>
+
+<div id="os">
+  <svg class="sky" id="sky"></svg>
+  <div id="osDesk" style="position:absolute;inset:0 0 40px 0"></div>
+  <div class="task"><div class="start" id="osExit"><i></i>Back to desk</div><div class="open" id="osTasks"></div><div class="tray"><span id="osCredits" style="cursor:pointer">©</span><span id="osSound" style="cursor:pointer">♪</span><span id="osClock"></span></div></div>
+  <div class="scan"></div>
 </div>
 
-<!-- ② 소개 -->
-<section id="about">
-  <div class="wrap">
-    <span class="kicker">ABOUT ME</span>
-    <h2 class="h2">안녕하세요, 최보필입니다</h2>
-    <p class="sub" id="bio"></p>
-    <div class="frames" id="aboutFrames"></div>
-    <div class="pager" id="aboutPager"></div>
-  </div>
-</section>
+<script type="module">
+import * as THREE from "three";
 
-<!-- ③ TV Show -->
-<section id="tv">
-  <div class="wrap">
-    <span class="kicker">TV SHOW</span>
-    <h2 class="h2">내가 만든 프로그램(TV Show)</h2>
-    <p class="sub">2014년부터 지금까지의 제 본업입니다</p>
-    <div class="frames" id="tvFrames"></div>
-    <div class="pager" id="tvPager"></div>
-  </div>
-</section>
-
-<!-- ④ Software -->
-<section id="software">
-  <div class="wrap">
-    <span class="kicker">SOFTWARE</span>
-    <h2 class="h2">내가 만든 프로그램(Software)</h2>
-    <p class="sub">방송일을 하면서 불편한 점을 개선하려고 이것저것 만들어봤습니다.<br>쓸데 없을 수도 있습니다.</p>
-    <div class="apps" id="apps"></div>
-  </div>
-</section>
-
-<!-- ⑤ 연락처 -->
-<section id="contact">
-  <div class="wrap">
-    <span class="kicker">CONTACT</span>
-    <h2 class="h2">연락처</h2>
-    <div class="links" id="links"></div>
-    <p class="mailtxt" id="mailtxt"></p>
-  </div>
-</section>
-
-<footer><b>Bopil Choi</b> © 2026</footer>
-
-<script>
 /* ============================================================
-   ✏️ 여기만 고치면 됩니다
+   ✏️ 내용 수정은 여기서
    ============================================================ */
 const EMAIL = "choivop@gmail.com";
-const INSTAGRAM = "choibopil";
+const TICKER = "Now airing — SBS <틈만나면,> 시즌 5 · 화 21:00";
 
-// 맨 위 노란 띠에 흘러가는 문구
-const TICKER = "SBS <틈만나면,> 시즌 5 현재 방송 중입니다. 매주 화요일 밤 9시 제발 봐주세요!!";
+const P = { bg:"#3651d4", shadow:"#3a52c9", light:"#efebe2", line:"#1b2766", beam:"#c8d2ff", accent:"#ffd84a", accentDark:"#e0b52c", glow:"#ffe27a" };
 
-const BIO = [
-  "30대 후반입니다.",
-  "컴퓨터공학 전공했습니다.",
-  "지금은 예능 프로그램 만듭니다.",
-  "12년 일했는데 조금 심심해 졌습니다.",
-  "그래서 뭐라도 해보려고 만들었습니다.",
-  "최대한 자주 업데이트 할테니 종종 들여다봐주세요.",
-  "AI 미쳤습니다.",
+// 일기장 (맨 위가 가장 최근)
+const DIARY = [
+  { date:"2026.11.30", text:"홈페이지를 만들어보고 있다..." },
 ];
 
-// img: 액자 사진 경로 (예: "img/about1.jpg")   link: 누르면 넘어갈 페이지
-const ABOUT_FRAMES = [
-  { title: "그는 누구인가",     img: "img/who.jpg", frame: "#ffd84a", link: "who.html" },
-  { title: "랜덤 앨범",         img: "", link: "album.html" },
-  { title: "그의 추천 맛집",    img: "", link: "food.html" },
-  { title: "주식 투자 현황",    img: "", link: "stocks.html" },
-  { title: "좋아하는 것들",     img: "", link: "likes.html" },
-  { title: "랜덤 일기",         img: "", link: "diary.html" },
+// 액자 사진 (가족 사진으로 바꾸세요: img 폴더에 넣고 경로 적기)
+const FAMILY = [
+  { src:"img/who.jpg", caption:"1990년 가을, 서산" },
 ];
 
-const TV_FRAMES = [
-  { title: "런닝맨",            sub: "(2020~2022)", img: "", link: "#" },
-  { title: "수학없는 수학여행", sub: "(2023)",      img: "", link: "#" },
-  { title: "틈만나면,",         sub: "(2024~현재)", img: "", link: "#" },
-  { title: "조연출",            sub: "(2014~2019)", img: "", link: "#" },
+// 외부 3D 모델 + 라이선스
+const MODELS = { chair:"models/chair.glb", frame:"models/frame.glb", desk:"models/desk.glb", keyboard:"models/keyboard.glb", mouse:"models/mouse.glb", mug:"models/mug.glb", notebook:"models/notebook.glb", lamp:"", plant:"models/plant.glb" };
+const MODEL_ROT = { chair: Math.PI };
+const CREDITS = [
+  `<a href="https://poly.pizza/m/bOuqwqoXiy2" target="_blank" rel="noopener">Chair</a> by <a href="https://poly.pizza/u/CMHT%20Oculus" target="_blank" rel="noopener">CMHT Oculus</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
+  `Built with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>`,
 ];
 
-const APPS = [
-  { name: "자막 조연출", en: "Jamak AD", icon: "jamak", type: "Windows · .zip",
-    download: "https://github.com/bopilpd/bopilpd.github.io/releases/latest/download/jamak-joyeonchul.zip",
-    desc: [
-      "영상을 보며 자막을 텍스트파일로 쓸때 도와주는 프로그램입니다.",
-      "단축키 하나로 폰트 지정이 가능하고",
-      "음성 인식으로 대사 불러오기가 가능하며",
-      "AI에게 원하는 자막을 요청 혹은 수정해달라고 할 수 있습니다.",
-      "누구나 사용 가능합니다.",
-    ]},
-  { name: "본방 계산기", en: "Bonbang Calculator", icon: "calc", type: "HTML",
-    download: "bonbang-calculator.html",
-    desc: [
-      "해당 프로그램의 총 듀레이션을 쉽게 계산하기 위해 만든",
-      "간단한 프로그램입니다. (html입니다)",
-      "매우 사용이 간편합니다.",
-      "누구나 사용 가능합니다.",
-    ]},
+// 모니터 속 프로그램들
+const TV = [
+  { file:"런닝맨.exe",            title:"런닝맨",            years:"2020 — 2022", role:"Director", poster:"", link:"" },
+  { file:"수학없는 수학여행.exe", title:"수학없는 수학여행", years:"2023",        role:"Director", poster:"", link:"" },
+  { file:"틈만나면.exe",          title:"틈만나면,",          years:"2024 — 현재", role:"Director", poster:"", link:"" },
+];
+const SOFT = [
+  { file:"자막 조연출.exe", title:"자막 조연출", en:"Jamak AD", type:"Windows · .zip",
+    features:["영상을 보며 자막을 텍스트파일로 쓸 때 도와주는 프로그램","단축키 하나로 폰트 지정","음성 인식으로 대사 불러오기","AI에게 자막 요청 · 수정","누구나 사용 가능합니다"],
+    download:"https://github.com/bopilpd/bopilpd.github.io/releases/latest/download/jamak-joyeonchul.zip" },
+  { file:"본방 계산기.html", title:"본방 계산기", en:"Bonbang Calculator", type:"HTML",
+    features:["프로그램 총 듀레이션을 쉽게 계산","간단한 html 프로그램","매우 사용이 간편합니다","누구나 사용 가능합니다"],
+    download:"bonbang-calculator.html" },
+];
+const INVEST = { date:"2026.11.30", weather:"img/stormy 42.gif", sectors:"반도체 / 증권 / 지수 레버리지",
+                 mind:"조금만 반등하면 반도체 털고 만다.", last:"그러니깐 한번만 살려주세요." };
+const FAVORITES = [];   // 예: { name:"햄버거", icon:"star", link:"" }
+const CONTACT = [
+  { name:"E-Mail",    icon:"mail",  link:"mailto:" + EMAIL },
+  { name:"LinkedIn",  icon:"inbox", link:"" },
+  { name:"Instagram", icon:"cam",   link:"https://www.instagram.com/choibopil/" },
+  { name:"싸이월드",  icon:"home",  link:"", error:"미니홈피에 접속할 수 없습니다.\n도토리가 부족합니다." },
+  { name:"버디버디",  icon:"chat",  link:"", error:"버디버디 서버에 연결할 수 없습니다.\n잠시 후 다시 시도하십시오." },
 ];
 /* ============================================================ */
 
-/* 공지 띠 */
-document.getElementById("ticker").textContent = (TICKER + "   ✦   ").repeat(4);
+/* ── 렌더러 ── */
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(P.bg);
+{ const r = document.documentElement.style; r.setProperty("--blue", P.bg); r.setProperty("--deep", P.line); r.setProperty("--ivory", P.light); }
+const camera = new THREE.PerspectiveCamera(30, 1, .1, 200);
 
-/* 소개 문구 */
-document.getElementById("bio").innerHTML = BIO.join("<br>");
-
-/* 사진 없을 때 들어가는 일러스트풍 색 블록 */
-const PAL = [["#ffd84a","#ff6b4a"],["#9dd6ea","#3a63d8"],["#f7b6c8","#56bf94"],["#56bf94","#ffd84a"],
-             ["#e99f62","#3a63d8"],["#c9b6f2","#ff6b4a"],["#fff1b8","#56bf94"],["#ff9a8a","#111"]];
-function art(i){
-  const [bg, ac] = PAL[i % PAL.length], k = i % 4;
-  const shapes = [
-    `<circle cx="50" cy="52" r="24" fill="${ac}" stroke="#111" stroke-width="2.5"/><circle cx="42" cy="47" r="3.5" fill="#111"/><circle cx="58" cy="47" r="3.5" fill="#111"/><path d="M42 60q8 7 16 0" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
-    `<rect x="26" y="30" width="48" height="40" rx="4" fill="#fff" stroke="#111" stroke-width="2.5"/><circle cx="50" cy="50" r="11" fill="${ac}" stroke="#111" stroke-width="2.5"/><rect x="58" y="24" width="12" height="7" fill="#fff" stroke="#111" stroke-width="2.5"/>`,
-    `<rect x="24" y="34" width="52" height="34" rx="5" fill="${ac}" stroke="#111" stroke-width="2.5"/><path d="M45 43v16l13-8z" fill="#fff" stroke="#111" stroke-width="2"/>`,
-    `<path d="M50 74c-17-11-24-21-18-29 4-6 12-6 18 2 6-8 14-8 18-2 6 8-1 18-18 29z" fill="${ac}" stroke="#111" stroke-width="2.5"/>`,
-  ];
-  return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/>
-    <circle cx="18" cy="20" r="5" fill="#fff" stroke="#111" stroke-width="2"/><path d="M78 80l6-6M84 80l-6-6" stroke="#111" stroke-width="2.5"/>${shapes[k]}</svg>`;
-}
-
-/* 액자 + 페이지 넘기기 */
-function frames(boxId, pagerId, items, offset){
-  const box = document.getElementById(boxId), pager = document.getElementById(pagerId);
-  const per = 4, pages = Math.ceil(items.length / per);
-  let page = 0;
-  const draw = () => {
-    box.innerHTML = items.slice(page*per, page*per + per).map((it, j) => {
-      const n = page*per + j;
-      const ext = it.link && it.link.startsWith("http");
-      return `<a class="frame" href="${it.link || "#"}" ${ext ? 'target="_blank" rel="noopener"' : ""}>
-        <span class="no">No.${String(n+1).padStart(2,"0")}</span>
-        <div class="pic${it.frame ? " framed" : ""}" ${it.frame ? `style="--fc:${it.frame}"` : ""}>${it.img ? `<img src="${it.img}" alt="" loading="lazy">` : art(n + offset)}</div>
-        <h3>${it.title}</h3>${it.sub ? `<small>${it.sub}</small>` : ""}</a>`;
-    }).join("");
-    box.querySelectorAll('a[href="#"]').forEach(a => a.addEventListener("click", e => e.preventDefault()));
-    if (pages > 1) {
-      pager.innerHTML = `<button ${page===0?"disabled":""} data-d="-1">←</button>
-        <span>${String(page+1).padStart(2,"0")}</span><span class="line"></span><span>${String(pages).padStart(2,"0")}</span>
-        <button ${page===pages-1?"disabled":""} data-d="1">→</button>`;
-      pager.querySelectorAll("button").forEach(b => b.onclick = () => { page += +b.dataset.d; draw(); });
-    } else pager.innerHTML = "";
+/* ── 투톤 셰이딩: 밝기를 블루↔아이보리로 바꿈 ── */
+const SHADOW = new THREE.Color(P.shadow), LIGHT = new THREE.Color(P.light);
+const grad = new THREE.DataTexture(new Uint8Array([60,60,60,255, 150,150,150,255, 255,255,255,255]), 3, 1);
+grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
+function toon(opts = {}, sh = SHADOW, li = LIGHT){
+  const m = new THREE.MeshToonMaterial({ color:0xffffff, gradientMap:grad, ...opts });
+  const sh_ = sh;
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uShadow = { value:sh_ }; sh.uniforms.uLight = { value:li };
+    sh.fragmentShader = "uniform vec3 uShadow; uniform vec3 uLight;\n" + sh.fragmentShader.replace("#include <opaque_fragment>",
+      `#include <opaque_fragment>
+       float l = clamp(dot(gl_FragColor.rgb, vec3(.299,.587,.114)), 0., 1.);
+       gl_FragColor.rgb = mix(uShadow, uLight, smoothstep(.18, .75, l));`);
   };
-  draw();
+  return m;
 }
-frames("aboutFrames", "aboutPager", ABOUT_FRAMES, 0);
-frames("tvFrames", "tvPager", TV_FRAMES, 3);
+const MAT = toon();
+const ACC = toon({}, new THREE.Color(P.accentDark), new THREE.Color(P.accent));
+const LINE = new THREE.LineBasicMaterial({ color:P.line, transparent:true, opacity:.75 });
 
-/* 소프트웨어 */
-const ICON = {
-  jamak:`<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#3a63d8"/><rect x="8" y="12" width="48" height="32" rx="4" fill="#111"/><rect x="12" y="16" width="40" height="24" rx="2" fill="#9dd6ea"/><rect x="16" y="31" width="32" height="6" rx="1" fill="#ffd84a" stroke="#111" stroke-width="1.5"/><rect x="26" y="46" width="12" height="6" fill="#111"/></svg>`,
-  calc:`<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#ffd84a"/><rect x="14" y="8" width="36" height="48" rx="5" fill="#fff" stroke="#111" stroke-width="2.5"/><rect x="19" y="13" width="26" height="10" rx="2" fill="#56bf94" stroke="#111" stroke-width="2"/><g fill="#111"><rect x="19" y="28" width="7" height="6" rx="1"/><rect x="28.5" y="28" width="7" height="6" rx="1"/><rect x="38" y="28" width="7" height="6" rx="1" fill="#ff6b4a"/><rect x="19" y="37" width="7" height="6" rx="1"/><rect x="28.5" y="37" width="7" height="6" rx="1"/><rect x="38" y="37" width="7" height="14" rx="1" fill="#3a63d8"/><rect x="19" y="46" width="16.5" height="5" rx="1"/></g></svg>`,
+scene.add(new THREE.AmbientLight("#ffffff", .35));
+const sun = new THREE.DirectionalLight("#ffffff", 2.6);
+sun.position.set(-7, 13, 7); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left:-9, right:9, top:9, bottom:-9, near:1, far:40 });
+sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
+scene.add(sun);
+
+/* ── 만들기 도우미 ── */
+function mesh(geo, mat = MAT, edges = 25){
+  const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true;
+  if (edges) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, edges), LINE));
+  return m;
+}
+const B = (p, w,h,d, x,y,z, mat) => { const m = mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); p.add(m); return m; };
+const C = (p, rt,rb,h, x,y,z, seg = 32, mat, open = false) => { const m = mesh(new THREE.CylinderGeometry(rt,rb,h,seg,1,open), mat, 40); m.position.set(x,y,z); p.add(m); return m; };
+const FONT_READY = Promise.all(['24px W98','bold 24px W98'].map(f => document.fonts.load(f, '가A'))).catch(() => {});
+function tex(w, h, draw){ const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  FONT_READY.then(() => { const x = c.getContext("2d"); x.clearRect(0, 0, w, h); draw(x, w, h); t.needsUpdate = true; }); return t; }
+
+const objects = {};
+let monitor = null, lampParts = null, frameParts = null, diaryParts = null;          // 클릭 가능한 것들
+function clickable(id, g, extra = {}){ g.userData = { id, baseY:g.position.y, baseZ:g.position.z, ...extra }; objects[id] = g; }
+
+/* ── 바닥 ── */
+const ground = mesh(new THREE.CircleGeometry(11, 96), MAT, 0); ground.rotation.x = -Math.PI/2; scene.add(ground);
+
+/* ── 책상 ── */
+const desk = new THREE.Group(); scene.add(desk);
+const slots = {};   // 3D 모델로 바꿔 끼울 자리
+const TOP = 3.0;
+const deskBody = new THREE.Group(); desk.add(deskBody);     // 임시 책상 (models/desk.glb 불러오면 교체)
+B(deskBody, 7.2, .18, 3.3, 0, TOP - .09, 0);
+B(deskBody, 3.2, 1.5, .06, 0, TOP - .93, -1.45);                // 뒷판
+const drawers = [];
+[-2.55, 2.55].forEach((px, side) => {
+  B(deskBody, 1.95, TOP - .18, 3.1, px, (TOP - .18)/2, 0);      // 서랍장 몸통
+  for (let i = 0; i < 4; i++) {
+    const d = new THREE.Group(); const y = .46 + i * .66;
+    d.position.set(px, y, 0);
+    B(d, 1.72, .58, .07, 0, 0, 1.585);                       // 서랍 앞판
+    B(d, .38, .08, .06, 0, .15, 1.65);                        // 손잡이
+    B(d, 1.6, .5, 2.6, 0, -.02, .25);                         // 서랍 속 (빼면 보임)
+    deskBody.add(d); drawers.push({ g:d, side, row:3 - i });
+  }
+});
+// 왼쪽 서랍: 위에서부터 앨범/맛집/주식/좋아하는 것들, 오른쪽은 잠김
+drawers.forEach(({ g, side, row }, i) => clickable("drawer" + i, g, { drawer:true, open:false }));
+
+/* ── 책상 위 ── */
+const Y = TOP;
+// 본체 → Software
+{ const g = new THREE.Group(); g.position.set(.75, Y, -.75);
+  B(g, 2.1, .58, 1.55, 0, .29, 0);
+  B(g, .75, .07, .03, -.5, .38, .79); B(g, .75, .07, .03, -.5, .22, .79);
+  B(g, .12, .12, .03, .75, .3, .79); B(g, .3, .05, .03, .45, .2, .79);
+  desk.add(g); clickable("pc", g);
+}
+// 브라운관 모니터 → TV Show
+{ const g = new THREE.Group(); g.position.set(.75, Y + .58, -.8);
+  C(g, .42, .5, .1, 0, .05, 0, 32);
+  B(g, 1.75, 1.42, .28, 0, .86, .18);                         // 베젤
+  B(g, 1.35, 1.12, 1.0, 0, .86, -.42);                        // 뒤통수
+  B(g, .95, .78, .5, 0, .86, -1.1);
+  const scr = tex(640, 500, (c, w, h) => {
+    c.fillStyle = P.bg; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#e9ecfb";
+    for (let i = 0; i < 4; i++) { c.fillRect(30, 30 + i*80, 46, 40); c.fillRect(28, 76 + i*80, 50, 8); }
+    c.font = "22px W98"; c.fillStyle = "#ffffff"; c.fillText("● NOW AIRING", 130, 70);
+    c.fillStyle = "#ffffff"; c.font = "bold 66px W98"; c.fillText("틈만나면,", 130, 170);
+    c.font = "24px W98"; c.fillStyle = "#cdd3f6"; c.fillText("SBS · 매주 화요일 밤 9시", 132, 215);
+    c.fillStyle = "#c9cdd8"; c.fillRect(0, h - 40, w, 40); c.fillStyle = "#5d6bb0"; c.fillRect(8, h - 32, 90, 24);
+    c.strokeStyle = "rgba(255,255,255,.07)"; for (let y = 0; y < h; y += 4) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+  });
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.1), new THREE.MeshBasicMaterial({ map:scr, toneMapped:false }));
+  s.position.set(0, .88, .325); g.add(s);
+  desk.add(g); clickable("pc", g); monitor = g;
+}
+// 키보드 · 마우스 (장식)
+{ const g = new THREE.Group(); g.position.set(.55, Y, .55); g.rotation.y = -.06;
+  B(g, 2.2, .1, .78, 0, .05, 0);
+  const key = new THREE.BoxGeometry(.1, .05, .1), keys = new THREE.InstancedMesh(key, MAT, 15*5), m4 = new THREE.Matrix4();
+  let n = 0; for (let r = 0; r < 5; r++) for (let k = 0; k < 15; k++) { m4.makeTranslation(-.98 + k*.14, .125, -.28 + r*.14); keys.setMatrixAt(n++, m4); }
+  keys.castShadow = keys.receiveShadow = true; g.add(keys); desk.add(g); clickable("keyboard", g); slots.keyboard = g;
+  const mg = new THREE.Group(); mg.position.set(2.05, Y, .7);
+  const mouse = mesh(new THREE.SphereGeometry(.16, 20, 12), MAT, 0); mouse.scale.set(1, .45, 1.45); mouse.position.y = .06; mg.add(mouse);
+  desk.add(mg); clickable("mouse", mg); slots.mouse = mg;
+}
+// 액자 (3D 모델: models/frame.glb) → 가까이 보기
+// 책상 위에선 사진도 블루·아이보리 톤, 줌 들어가면 원래 컬러
+const photoMat = new THREE.MeshBasicMaterial({ toneMapped:false, color:0xffffff });
+photoMat.userData.mix = { value:0 };
+photoMat.onBeforeCompile = sh => {
+  sh.uniforms.uMix = photoMat.userData.mix; sh.uniforms.uShadow = { value:SHADOW }; sh.uniforms.uLight = { value:LIGHT };
+  sh.fragmentShader = "uniform float uMix; uniform vec3 uShadow; uniform vec3 uLight;\n" + sh.fragmentShader.replace("#include <opaque_fragment>",
+    `#include <opaque_fragment>
+     float pl = dot(gl_FragColor.rgb, vec3(.299,.587,.114));
+     vec3 duo = mix(uShadow, uLight, smoothstep(.12, .82, pl));
+     gl_FragColor.rgb = mix(duo, gl_FragColor.rgb, uMix);`); };
+{ const g = new THREE.Group(); g.position.set(-.85, Y, -.95); g.rotation.y = .18;
+  const f = new THREE.Group(); g.add(f);
+  const photo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), photoMat); photo.visible = false; f.add(photo);
+  const capC = document.createElement("canvas"); capC.width = 1024; capC.height = 140;
+  const capT = new THREE.CanvasTexture(capC); capT.colorSpace = THREE.SRGBColorSpace; capT.anisotropy = 8;
+  const cap = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map:capT, transparent:true, toneMapped:false })); cap.visible = false; f.add(cap);
+  desk.add(g); clickable("frame", g);
+  frameParts = { f, photo, cap, capC, capT, FH:1.2, pw:1, ph:1 };
+}
+// 일기장 (펼쳐진 노트) → 가까이 보기
+{ const g0 = new THREE.Group(); g0.position.set(-2.15, Y, .42); g0.rotation.y = .1;
+  const g = new THREE.Group(); g0.add(g);   // 펼친 노트 (줌 들어갈 때만 보임, 노트 모델이 있으면)
+  const PW = 1.05, PD = 1.4;
+  B(g, PW*2 + .12, .05, PD + .1, 0, .025, 0);                                  // 표지
+  const cv = document.createElement("canvas"); cv.width = 2048; cv.height = 1366;
+  const tL = new THREE.CanvasTexture(cv), tR = new THREE.CanvasTexture(cv);
+  [tL, tR].forEach((t, i) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(.5, 1); t.offset.set(i * .5, 0); });
+  [[tL, -1], [tR, 1]].forEach(([t, side]) => {
+    const page = B(g, PW, .04, PD, side * PW/2, .07, 0); page.rotation.z = -side * .035;
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(PW - .02, PD - .02), new THREE.MeshBasicMaterial({ map:t, toneMapped:false }));
+    face.rotation.x = -Math.PI/2; face.position.set(side * PW/2, .092 + .018, 0); face.rotation.y = side * .035; g.add(face);
+  });
+  B(g, .05, .03, PD, 0, .1, 0);                                                 // 가운데 접힘
+  const pen = C(g, .025, .025, .9, .7, .14, .82, 8); pen.rotation.z = Math.PI/2; pen.rotation.y = .5;
+  desk.add(g0); clickable("diary", g0);
+  diaryParts = { g:g0, openG:g, closed:null, cv, tL, tR, PW, PD };
+}
+// 머그 → 연락처
+{ const g = new THREE.Group(); g.position.set(2.45, Y, .25);
+  const label = tex(512, 160, (c, w, h) => { c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); c.fillStyle = "#6a7"; c.font = "32px W98"; c.fillText("bopil choi", 150, 70); c.font = "22px W98"; c.fillText("tv producer", 162, 108); });
+  C(g, .27, .25, .55, 0, .275, 0, 32, toon({ map:label, side:THREE.DoubleSide }), true);
+  C(g, .25, .25, .02, 0, .01, 0, 32);
+  const coffee = C(g, .255, .255, .02, 0, .47, 0, 32);
+  const h = mesh(new THREE.TorusGeometry(.14, .035, 10, 24), MAT, 0); h.position.set(.3, .3, 0); g.add(h);
+  desk.add(g); slots.mug = g;
+}
+// 플로피 (장식)
+{ const g = new THREE.Group(); g.position.set(-1.55, Y, -.65); g.rotation.y = .3; B(g, .5, .03, .5, 0, .015, 0); B(g, .24, .032, .14, 0, .016, -.16); desk.add(g); }
+
+/* ── 임시 모양 (외부 모델 받으면 교체) ── */
+// 스탠드
+{ const g = new THREE.Group(); g.position.set(-2.75, Y, -1.0); g.rotation.y = .5;
+  C(g, .26, .3, .06, 0, .03, 0, 28);
+  const a1 = C(g, .03, .03, 1.3, .15, .66, 0, 8); a1.rotation.z = -.22;
+  const a2 = C(g, .03, .03, .8, .55, 1.4, 0, 8); a2.rotation.z = -1.1;
+  const head = mesh(new THREE.ConeGeometry(.2, .32, 24, 1, true), toon({ side:THREE.DoubleSide }), 40); head.position.set(.92, 1.42, 0); head.rotation.z = 2.4; g.add(head);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 10), new THREE.MeshBasicMaterial({ color:P.glow, toneMapped:false })); bulb.position.set(.98, 1.36, 0); g.add(bulb);
+  const beam = new THREE.Mesh(new THREE.ConeGeometry(.9, 1.5, 32, 1, true), new THREE.MeshBasicMaterial({ color:P.glow, transparent:true, opacity:.38, depthWrite:false, side:THREE.DoubleSide, toneMapped:false }));
+  beam.position.set(1.15, .72, 0); beam.rotation.z = .35; g.add(beam);
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(.85, 40), new THREE.MeshBasicMaterial({ color:P.glow, transparent:true, opacity:.45, depthWrite:false, toneMapped:false }));
+  pool.rotation.x = -Math.PI/2; pool.scale.set(1.1, .8, 1); pool.position.set(1.45, .012, 0); g.add(pool);
+  beam.raycast = pool.raycast = () => {};
+  lampParts = { bulb, beam, pool, on:true };
+  desk.add(g); slots.lamp = g; clickable("lamp", g);
+}
+// 화분
+{ const g = new THREE.Group(); g.position.set(2.85, Y, -1.05);
+  C(g, .32, .24, .55, 0, .275, 0, 24);
+  C(g, .025, .025, 1.2, 0, 1.05, 0, 6);
+  [[.18,1.0,.4],[-.2,1.2,-.5],[.15,1.45,1.6],[-.12,1.65,2.4],[.05,1.85,.9]].forEach(([x,y,r]) => {
+    const l = mesh(new THREE.SphereGeometry(.17, 12, 8), MAT, 0); l.scale.set(1, .35, .55); l.position.set(x, y, 0); l.rotation.set(.3, r, x > 0 ? -.5 : .5); g.add(l); });
+  desk.add(g); slots.plant = g;
+}
+// 의자
+{ const g = new THREE.Group(); g.position.set(-.4, 0, 2.7);
+  B(g, 1.5, .14, 1.4, 0, 1.6, 0); B(g, 1.5, 1.1, .14, 0, 2.45, .62);
+  [[-.65,-.6],[.65,-.6],[-.65,.6],[.65,.6]].forEach(([x,z]) => C(g, .04, .04, 1.55, x, .78, z, 8));
+  scene.add(g); slots.chair = g;
+}
+
+
+async function loadFrame(GLTFLoader){
+  const { f, photo, cap } = frameParts;
+  const gltf = await new GLTFLoader().loadAsync(MODELS.frame), model = gltf.scene;
+  let back = null;
+  model.traverse(o => { if (!o.isMesh) return;
+    const name = o.material.name;
+    if (name === "mat24") { o.visible = false; o.raycast = () => {}; return; }        // 유리: 숨김
+    if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+    if (o.geometry.attributes.position.count === 4) back = o;                         // 사진 들어가는 판
+    o.material = MAT; o.castShadow = false; o.receiveShadow = true;
+    o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), LINE)); });
+  // 크기 맞추기 + 앞면이 책상 앞쪽(+z)을 보게
+  const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+  const S = 1.25 / size.y, holder = new THREE.Group();
+  model.position.set(-ctr.x, -box.min.y, -ctr.z); holder.add(model); holder.scale.setScalar(S); holder.rotation.y = Math.PI + (MODEL_ROT.frame || 0);
+  f.add(holder); f.updateMatrixWorld(true);
+  // 사진 판의 네 꼭짓점 → 사진 평면 위치·크기·기울기
+  const pos = back.geometry.attributes.position, pts = [];
+  for (let i = 0; i < 4; i++) pts.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(back.matrixWorld));
+  f.worldToLocal; const inv = new THREE.Matrix4().copy(f.matrixWorld).invert(); pts.forEach(p => p.applyMatrix4(inv));
+  const c = pts.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(.25);
+  const n = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (n.z < 0) n.negate();
+  const up = new THREE.Vector3(0, 1, 0).projectOnPlane(n).normalize(), right = new THREE.Vector3().crossVectors(up, n).normalize();
+  let w = 0, h = 0; pts.forEach(p => { const d = p.clone().sub(c); w = Math.max(w, Math.abs(d.dot(right))); h = Math.max(h, Math.abs(d.dot(up))); });
+  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, n));
+  const pw = w * 2 * .97, ph = h * 2 * .97;
+  photo.geometry.dispose(); photo.geometry = new THREE.PlaneGeometry(pw, ph);
+  photo.position.copy(c).addScaledVector(n, .006); photo.quaternion.copy(q); photo.visible = true;
+  // 아래 프레임 앞면 찾기 (앞에서 쏴서 맞는 곳)
+  const bottom = c.clone().addScaledVector(up, -h - .06), rc = new THREE.Raycaster();
+  const o = bottom.clone().addScaledVector(n, 1).applyMatrix4(f.matrixWorld), dir = n.clone().negate().transformDirection(f.matrixWorld);
+  rc.set(o, dir); const hit = rc.intersectObject(model, true).find(h => h.object.isMesh && h.object.visible);
+  if (hit) { const lp = hit.point.clone().applyMatrix4(inv); bottom.copy(lp); }
+  cap.geometry.dispose(); cap.geometry = new THREE.PlaneGeometry(pw * 1.05, .075);
+  cap.position.copy(bottom).addScaledVector(n, .015); cap.quaternion.copy(q); cap.visible = true;
+  Object.assign(frameParts, { FH:size.y * S, pw, ph, center:c, normal:n });
+  setPhoto(pi);
+}
+// 모델 공통: 투톤 재질 + 외곽선
+function prep(model){
+  model.traverse(o => { if (!o.isMesh) return;
+    if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+    o.material = MAT; o.castShadow = o.receiveShadow = true;
+    o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), LINE)); });
+  return model;
+}
+// 바닥 가운데 기준으로 맞춰서 감싸기. size = { x | y | z: 원하는 길이 }
+function fit(model, size, rotY = 0){
+  const inner = new THREE.Group(); inner.add(model); inner.rotation.y = rotY; inner.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(inner), sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const [axis, len] = Object.entries(size)[0], k = len / sz[axis];
+  const wrap = new THREE.Group(); inner.position.set(-c.x, -box.min.y, -c.z); wrap.add(inner); wrap.scale.setScalar(k);
+  return wrap;
+}
+async function loadDeskSet(GLTFLoader){
+  const L = new GLTFLoader(), get = p => L.loadAsync(p).then(g => prep(g.scene));
+  const jobs = [];
+  // 책상: 위판 높이를 TOP에 맞추고, 서랍 4개 클릭
+  if (MODELS.desk) jobs.push(get(MODELS.desk).then(m => {
+    const box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    const SX = 6.6 / sz.x, SY = TOP / sz.y, SZ = 2.9 / sz.z;
+    const w = new THREE.Group(); m.position.set(-c.x, -box.min.y, -c.z); w.add(m); w.scale.set(SX, SY, SZ); w.position.z = -.05;
+    desk.remove(deskBody); desk.add(w);
+    Object.keys(objects).filter(k => k.startsWith("drawer")).forEach(k => delete objects[k]);
+    const dr = []; m.traverse(o => { if (/^Desk_Drawer\d$/.test(o.name)) dr.push(o); });
+    dr.sort((a, b) => a.position.x - b.position.x || b.position.y - a.position.y)
+      .forEach((o, i) => clickable("drawer" + i, o, { drawer:true, open:false, k:1 / SZ }));
+  }));
+  // 키보드 · 마우스 · 머그: 임시 모양 자리에 그대로
+  const swap = (key, size, rotY) => MODELS[key] && jobs.push(get(MODELS[key]).then(m => {
+    const g = slots[key]; [...g.children].forEach(ch => g.remove(ch)); g.add(fit(m, size, rotY)); }));
+  swap("keyboard", { x:2.2 });
+  swap("mouse", { x:.3 }, Math.PI);
+  swap("mug", { y:.58 });
+  // 노트: 책상 위엔 덮인 노트, 누르면 펼친 노트
+  if (MODELS.notebook) jobs.push(get(MODELS.notebook).then(m => {
+    const w = fit(m, { z:1.35 }, 0); w.rotation.y = -.15; w.position.x = -.25;
+    diaryParts.closed = w; diaryParts.g.add(w); diaryParts.g.remove(diaryParts.openG);
+  }));
+  await Promise.all(jobs.map(p => p.catch(e => console.warn("모델을 불러오지 못했어요:", e))));
+}
+async function loadModels(){
+  const SPECIAL = ["frame", "desk", "keyboard", "mouse", "mug", "notebook"];
+  const list = Object.entries(MODELS).filter(([k, p]) => p && !SPECIAL.includes(k));
+  const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
+  if (MODELS.frame) loadFrame(GLTFLoader).catch(e => console.warn("액자 모델을 불러오지 못했어요:", e));
+  loadDeskSet(GLTFLoader);
+  const loader = new GLTFLoader();
+  for (const [key, path] of list) {
+    try {
+      const gltf = await loader.loadAsync(path);
+      const model = gltf.scene, slot = slots[key];
+      model.traverse(o => { if (o.isMesh) {
+        if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+        o.material = MAT; o.castShadow = o.receiveShadow = true;
+        o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), LINE));
+      }});
+      // 임시 모양과 같은 높이로 맞추고 바닥에 붙여서 같은 자리에 둠
+      const target = new THREE.Box3().setFromObject(slot), tSize = target.getSize(new THREE.Vector3());
+      const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
+      const wrap = new THREE.Group(), inner = new THREE.Group();
+      inner.add(model); model.position.sub(center); model.position.y += size.y / 2;
+      inner.scale.setScalar(tSize.y / size.y);
+      wrap.add(inner);
+      wrap.position.set((target.min.x + target.max.x) / 2, target.min.y, (target.min.z + target.max.z) / 2);
+      wrap.rotation.y = MODEL_ROT[key] || 0;
+      slot.parent.add(wrap); slot.parent.remove(slot);
+      if (slot.userData.id) { wrap.userData = { ...slot.userData, baseY:wrap.position.y, baseZ:wrap.position.z }; objects[slot.userData.id] = wrap; }
+      slots[key] = wrap;
+    } catch (e) { console.warn("모델을 불러오지 못했어요:", path, e); }
+  }
+}
+
+
+
+/* ══════════ 효과음 (파일 없이 브라우저에서 합성) ══════════ */
+let AC = null, soundOn = true;
+const ac = () => AC ??= new (window.AudioContext || window.webkitAudioContext)();
+function noise(dur){ const a = ac(), b = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = a.createBufferSource(); s.buffer = b; return s; }
+function tick_(t, f, vol, dur){ const a = ac(), s = noise(dur), bp = a.createBiquadFilter(), g = a.createGain();
+  bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = 1.4;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  s.connect(bp).connect(g).connect(a.destination); s.start(t); }
+function tone(t, f1, f2, dur, vol, type = "sine"){ const a = ac(), o = a.createOscillator(), g = a.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02); }
+const SFX = {
+  type(){ if (!soundOn) return; let t = ac().currentTime; for (let i = 0; i < 10; i++){ t += .055 + Math.random() * .09; tick_(t, 1700 + Math.random() * 1600, .4, .04); tick_(t + .012, 500, .18, .035); } },
+  click(){ if (!soundOn) return; const t = ac().currentTime; tick_(t, 4200, .5, .018); tick_(t + .085, 3600, .35, .018); },
+  tap(){ if (!soundOn) return; tick_(ac().currentTime, 3800, .35, .015); },
+  drawer(open){ if (!soundOn) return; const a = ac(), t = a.currentTime, s = noise(.42), lp = a.createBiquadFilter(), g = a.createGain();
+    lp.type = "lowpass"; lp.frequency.setValueAtTime(open ? 350 : 900, t); lp.frequency.linearRampToValueAtTime(open ? 1100 : 300, t + .36);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.32, t + .05); g.gain.linearRampToValueAtTime(.16, t + .34); g.gain.exponentialRampToValueAtTime(.001, t + .42);
+    s.connect(lp).connect(g).connect(a.destination); s.start(t);
+    tone(t + .38, 140, 55, .18, .55); tick_(t + .38, 900, .3, .05); },
+  lamp(){ if (!soundOn) return; const t = ac().currentTime; tick_(t, 2600, .6, .02); tick_(t + .02, 1200, .3, .03); },
+  boot(){ if (!soundOn) return; const t = ac().currentTime; [523, 659, 784, 1047].forEach((f, i) => tone(t + i * .12, f, f, .35, .12, "triangle")); },
+  error(){ if (!soundOn) return; const t = ac().currentTime; tone(t, 220, 200, .25, .2, "square"); tone(t + .14, 180, 160, .3, .18, "square"); },
+  open(){ if (!soundOn) return; tone(ac().currentTime, 880, 1320, .07, .08, "triangle"); },
 };
-document.getElementById("apps").innerHTML = APPS.map(a => `
-  <div class="app">
-    <div class="top"><div class="ico">${ICON[a.icon]}</div><h3>${a.name}<span>${a.en}</span></h3></div>
-    <a class="dl" href="${a.download}" ${a.download.startsWith("http") ? "" : "download"}>↓ 다운로드 <small>${a.type}</small></a>
-    <p>${a.desc.join("<br>")}</p>
-  </div>`).join("");
 
-/* 연락처 */
-document.getElementById("links").innerHTML = `
-  <a class="btn ig" href="https://www.instagram.com/${INSTAGRAM}/" target="_blank" rel="noopener">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#111"/></svg>Instagram</a>
-  <a class="btn mail" href="mailto:${EMAIL}">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>메일 보내기</a>`;
-document.getElementById("mailtxt").innerHTML = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
+/* ══════════ 카메라 ══════════ */
+const HOME = { pos:new THREE.Vector3(4.2, 9.5, 15.5), look:new THREE.Vector3(.2, 2.3, 0) };
+const curPos = HOME.pos.clone().add(new THREE.Vector3(2, 4, 8)), curLook = HOME.look.clone();
+let tgtPos = HOME.pos.clone(), tgtLook = HOME.look.clone(), panX = 0;
+const sm = { x:0, y:0, tx:0, ty:0 };
+let photoTarget = 0;
+let hovered = null, mode = "desk";   // desk | os | frame
+const anim = {};                       // 눌림 애니메이션
+
+function screenPose(){
+  const c = new THREE.Vector3(); monitor.localToWorld(c.set(0, .88, .33));
+  const dist = innerWidth / innerHeight < 1 ? 3.8 : 2.05;
+  return { pos:c.clone().add(new THREE.Vector3(0, 0, dist)), look:c };
+}
+
+/* ══════════ 책상 위 동작 ══════════ */
+const LABEL = { pc:["Computer","컴퓨터 켜기"], frame:["Photo frame","가까이 보기"], diary:["Diary","일기장 펼치기"], keyboard:["Keyboard","타닥타닥"], mouse:["Mouse","딸깍"], lamp:["Lamp","불 켜기 / 끄기"] };
+function act(id){
+  const o = objects[id]; if (!o) return;
+  if (o.userData.drawer) { o.userData.open = !o.userData.open; SFX.drawer(o.userData.open); return; }
+  if (id === "keyboard") { SFX.type(); anim.keyboard = performance.now(); return; }
+  if (id === "mouse")    { SFX.click(); anim.mouse = performance.now(); return; }
+  if (id === "lamp")     { SFX.lamp(); if (lampParts) { const on = lampParts.on = !lampParts.on; lampParts.beam.visible = lampParts.pool.visible = on; lampParts.bulb.material.color.set(on ? P.glow : P.light); } return; }
+  if (id === "frame")    { openFrame(); return; }
+  if (id === "diary")    { openDiary(); return; }
+  if (id === "pc")       { openOS(); return; }
+}
+
+/* ── 액자: 사진 바꾸기 + 줌 ── */
+let pi = 0; const texLoader = new THREE.TextureLoader();
+function setPhoto(i){
+  pi = (i + FAMILY.length) % FAMILY.length; const it = FAMILY[pi];
+  texLoader.load(it.src, t => { t.colorSpace = THREE.SRGBColorSpace;
+    // 사진 비율에 맞춰 잘라 넣기 (cover)
+    const { photo, pw, ph } = frameParts;
+    const ia = t.image.width / t.image.height, fa = pw / ph;
+    t.repeat.set(ia > fa ? fa / ia : 1, ia > fa ? 1 : ia / fa); t.offset.set((1 - t.repeat.x) / 2, (1 - t.repeat.y) / 2);
+    photo.material.map = t; photo.material.needsUpdate = true; });
+  const { capC, capT } = frameParts, c = capC.getContext("2d");
+  const draw = () => { c.clearRect(0, 0, capC.width, capC.height); c.fillStyle = "#1b2766"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = '56px W98'; c.save(); c.translate(capC.width/2, capC.height/2); c.fillText(it.caption || "", 0, 6); c.restore(); capT.needsUpdate = true; };
+  draw(); FONT_READY.then(draw).catch(() => {});
+}
+function framePose(){
+  const { f, FH, center, normal } = frameParts;
+  const c = (center ? center.clone() : new THREE.Vector3(0, .6, 0)).add(new THREE.Vector3(0, -.06, 0)); f.localToWorld(c);
+  const n = (normal ? normal.clone() : new THREE.Vector3(0, 0, 1)).transformDirection(f.matrixWorld);
+  const H = FH * 1.22, fit = (H / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.max(1, (H * .8) / camera.aspect);
+  return { pos:c.clone().add(n.multiplyScalar(fit)), look:c };
+}
+const frameUI = document.getElementById("frameUI");
+function drawViewUI(){
+  const list = mode === "diary" ? DIARY : FAMILY, idx = mode === "diary" ? di : pi;
+  frameUI.innerHTML = `<button data-f="back">← Back to desk</button>` + (list.length > 1 ? `<button data-f="-1">←</button><span>${idx + 1} / ${list.length}</span><button data-f="1">→</button>` : "");
+}
+const drawFrameUI = drawViewUI;
+/* ── 일기장 ── */
+let di = 0;
+function drawDiary(){
+  const { cv, tL, tR } = diaryParts, c = cv.getContext("2d"), W = cv.width, H = cv.height, half = W / 2, it = DIARY[di];
+  c.fillStyle = "#fbf8f0"; c.fillRect(0, 0, W, H);
+  const g = c.createLinearGradient(half - 60, 0, half + 60, 0); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(.5, "rgba(27,39,102,.18)"); g.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = g; c.fillRect(half - 60, 0, 120, H);
+  c.strokeStyle = "#c3cff0"; c.lineWidth = 3; const top = 230, lh = 104;
+  for (let y = top; y < H - 40; y += lh) { c.beginPath(); c.moveTo(60, y); c.lineTo(half - 70, y); c.moveTo(half + 70, y); c.lineTo(W - 60, y); c.stroke(); }
+  c.strokeStyle = "#f2a3a3"; c.lineWidth = 3; c.beginPath(); c.moveTo(170, 40); c.lineTo(170, H - 40); c.stroke();
+  c.fillStyle = "#1b2766"; c.textBaseline = "alphabetic";
+  c.font = '120px "Nanum Pen Script", cursive'; c.fillText(it.date, 190, 180);
+  c.font = '112px "Nanum Pen Script", cursive';
+  // 글자 단위 줄바꿈: 왼쪽 페이지 → 오른쪽 페이지
+  const cols = [[190, half - 90], [half + 110, W - 90]]; let col = 0, y = top + lh - 16, line = "";
+  const put = () => { c.fillText(line, cols[col][0], y); line = ""; y += lh; if (y > H - 50) { col++; y = top + lh - 16; } };
+  for (const para of it.text.split("\n")) { for (const ch of para) { if (col > 1) break; const t = line + ch;
+      if (c.measureText(t).width > cols[col][1] - cols[col][0]) put(); line += ch; } if (col <= 1) put(); }
+  c.font = '64px "Nanum Pen Script", cursive'; c.fillStyle = "#6d76a8"; c.fillText(`— ${DIARY.length - di} / ${DIARY.length}`, W - 330, H - 60);
+  tL.needsUpdate = tR.needsUpdate = true;
+}
+function diaryPose(){
+  const { g, PW, PD } = diaryParts, c = new THREE.Vector3(0, .1, 0); g.localToWorld(c);
+  const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+  const d = Math.max((PW * 2.25 / 2) / Math.tan(hfov / 2), (PD * 1.25 / 2) / Math.tan(vfov / 2));
+  return { pos:c.clone().add(new THREE.Vector3(0, d, d * .12)), look:c };
+}
+function openDiary(){
+  mode = "diary"; SFX.tap(); tip.style.opacity = 0;
+  const p = diaryPose(); tgtPos = p.pos; tgtLook = p.look;
+  document.body.classList.add("inframe"); drawViewUI(); setTimeout(() => frameUI.classList.add("on"), 700);
+}
+
+function openFrame(){
+  mode = "frame"; SFX.tap(); tip.style.opacity = 0; photoTarget = 1;
+  const fp = framePose(); tgtPos = fp.pos; tgtLook = fp.look;
+  document.body.classList.add("inframe"); drawFrameUI(); setTimeout(() => frameUI.classList.add("on"), 700);
+}
+function closeFrame(){ mode = "desk"; photoTarget = 0; frameUI.classList.remove("on"); document.body.classList.remove("inframe"); tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone(); }
+frameUI.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; SFX.tap();
+  if (b.dataset.f === "back") return closeFrame();
+  if (mode === "diary") { di = (di + +b.dataset.f + DIARY.length) % DIARY.length; drawDiary(); } else setPhoto(pi + +b.dataset.f);
+  drawViewUI(); });
+
+/* ══════════ 모니터 속 OS ══════════ */
+const os = document.getElementById("os"), osDesk = document.getElementById("osDesk"), osTasks = document.getElementById("osTasks");
+
+// 픽셀 아이콘 (직접 그림, 남색·아이보리·블루·주황만 사용)
+const K = "#1b2766", I = "#f6f3ec", BL = "#3651d4", A = "#ffd84a", LB = "#9fb0f0";
+const svg = (body) => `<svg viewBox="0 0 32 32" shape-rendering="crispEdges">${body}</svg>`;
+const ICON = {
+  doc:   svg(`<path d="M7 3h13l6 6v20H7z" fill="${I}" stroke="${K}" stroke-width="1.5"/><path d="M20 3v6h6" fill="${LB}" stroke="${K}" stroke-width="1.5"/><path d="M11 14h11M11 18h11M11 22h7" stroke="${BL}" stroke-width="2"/>`),
+  folder:svg(`<path d="M3 8h10l2 3h14v17H3z" fill="${I}" stroke="${K}" stroke-width="1.5"/><path d="M3 13h26" stroke="${K}" stroke-width="1.5"/><rect x="5" y="15" width="22" height="2" fill="${LB}"/>`),
+  folderTV:svg(`<path d="M3 8h10l2 3h14v17H3z" fill="${I}" stroke="${K}" stroke-width="1.5"/><path d="M3 13h26" stroke="${K}" stroke-width="1.5"/><rect x="10" y="16" width="12" height="8" fill="${BL}" stroke="${K}"/><path d="M15 18v4l3-2z" fill="${I}"/>`),
+  folderSW:svg(`<path d="M3 8h10l2 3h14v17H3z" fill="${I}" stroke="${K}" stroke-width="1.5"/><path d="M3 13h26" stroke="${K}" stroke-width="1.5"/><rect x="11" y="15" width="10" height="10" fill="${BL}" stroke="${K}"/><rect x="13" y="15" width="6" height="3" fill="${I}"/>`),
+  folderFav:svg(`<path d="M3 8h10l2 3h14v17H3z" fill="${I}" stroke="${K}" stroke-width="1.5"/><path d="M3 13h26" stroke="${K}" stroke-width="1.5"/><path d="M16 15l2 4 4 .5-3 3 1 4-4-2-4 2 1-4-3-3 4-.5z" fill="${A}" stroke="${K}"/>`),
+  folderCt:svg(`<path d="M3 8h10l2 3h14v17H3z" fill="${I}" stroke="${K}" stroke-width="1.5"/><path d="M3 13h26" stroke="${K}" stroke-width="1.5"/><rect x="10" y="16" width="12" height="8" fill="${I}" stroke="${K}"/><path d="M10 16l6 4 6-4" fill="none" stroke="${K}"/>`),
+  chart: svg(`<rect x="3" y="4" width="26" height="22" fill="${I}" stroke="${K}" stroke-width="1.5"/><rect x="3" y="4" width="26" height="4" fill="${K}"/><path d="M6 12l5 3 4-1 5 6 4 1 3 4" fill="none" stroke="${BL}" stroke-width="2"/><path d="M12 9l-2 6h3l-2 6" stroke="${A}" stroke-width="1.5" fill="none"/>`),
+  exe:   svg(`<rect x="3" y="5" width="26" height="22" fill="${I}" stroke="${K}" stroke-width="1.5"/><rect x="3" y="5" width="26" height="5" fill="${BL}"/><rect x="25" y="6" width="3" height="3" fill="${I}"/><rect x="8" y="14" width="16" height="9" fill="${K}"/><path d="M14 16v5l4-2.5z" fill="${I}"/>`),
+  disk:  svg(`<rect x="4" y="4" width="24" height="24" fill="${BL}" stroke="${K}" stroke-width="1.5"/><rect x="9" y="4" width="14" height="9" fill="${I}" stroke="${K}"/><rect x="18" y="5" width="3" height="7" fill="${K}"/><rect x="8" y="17" width="16" height="11" fill="${I}" stroke="${K}"/><path d="M10 20h12M10 23h12" stroke="${LB}"/>`),
+  web:   svg(`<rect x="3" y="5" width="26" height="22" fill="${I}" stroke="${K}" stroke-width="1.5"/><rect x="3" y="5" width="26" height="5" fill="${K}"/><circle cx="16" cy="18" r="6" fill="${LB}" stroke="${K}"/><path d="M10 18h12M16 12c-3 3-3 9 0 12M16 12c3 3 3 9 0 12" stroke="${K}" fill="none"/>`),
+  mail:  svg(`<rect x="3" y="8" width="26" height="17" fill="${I}" stroke="${K}" stroke-width="1.5"/><path d="M3 8l13 10 13-10" fill="none" stroke="${K}" stroke-width="1.5"/><rect x="22" y="10" width="5" height="4" fill="${A}"/>`),
+  inbox: svg(`<rect x="4" y="4" width="24" height="24" rx="3" fill="${BL}" stroke="${K}" stroke-width="1.5"/><rect x="9" y="13" width="3" height="10" fill="${I}"/><circle cx="10.5" cy="9.5" r="2" fill="${I}"/><path d="M15 23v-10h3v2c1-2 6-3 6 2v6h-3v-5c0-2-3-2-3 0v5z" fill="${I}"/>`),
+  cam:   svg(`<rect x="4" y="4" width="24" height="24" rx="7" fill="${I}" stroke="${K}" stroke-width="1.5"/><circle cx="16" cy="16" r="6" fill="none" stroke="${K}" stroke-width="2"/><circle cx="23" cy="9" r="1.5" fill="${A}"/>`),
+  home:  svg(`<path d="M4 15L16 5l12 10" fill="none" stroke="${K}" stroke-width="1.5"/><rect x="7" y="14" width="18" height="14" fill="${I}" stroke="${K}" stroke-width="1.5"/><rect x="13" y="20" width="6" height="8" fill="${A}" stroke="${K}"/><rect x="9" y="17" width="3" height="3" fill="${LB}" stroke="${K}"/>`),
+  chat:  svg(`<path d="M4 6h24v15H14l-6 5v-5H4z" fill="${I}" stroke="${K}" stroke-width="1.5"/><circle cx="11" cy="13.5" r="1.5" fill="${K}"/><circle cx="16" cy="13.5" r="1.5" fill="${K}"/><circle cx="21" cy="13.5" r="1.5" fill="${K}"/>`),
+  star:  svg(`<path d="M16 4l3.5 7.5 8 1-6 5.5 1.6 8L16 22l-7.1 4 1.6-8-6-5.5 8-1z" fill="${A}" stroke="${K}" stroke-width="1.5"/>`),
+  warn:  svg(`<path d="M16 3l14 25H2z" fill="${A}" stroke="${K}" stroke-width="1.5"/><rect x="15" y="11" width="2.5" height="9" fill="${K}"/><rect x="15" y="22" width="2.5" height="2.5" fill="${K}"/>`),
+  tree:  svg(`<rect x="14" y="20" width="4" height="9" fill="${K}"/><circle cx="16" cy="12" r="8" fill="${BL}" stroke="${K}" stroke-width="1.5"/><circle cx="9" cy="17" r="5" fill="${BL}" stroke="${K}" stroke-width="1.5"/><circle cx="23" cy="17" r="5" fill="${BL}" stroke="${K}" stroke-width="1.5"/>`),
+};
+
+// 바탕화면 아이콘
+const DESK_ICONS = [
+  { name:"About me",            icon:"doc",       open:"about" },
+  { name:"Programs (TV Show)",  icon:"folderTV",  open:"tv" },
+  { name:"Programs (Software)", icon:"folderSW",  open:"soft" },
+  { name:"Investing",           icon:"chart",     open:"invest" },
+  { name:"Favorites",           icon:"folderFav", open:"fav" },
+  { name:"Contact",             icon:"folderCt",  open:"contact" },
+];
+
+// 픽셀 구름 하늘
+function drawSky(){
+  const el = document.getElementById("sky"), W = innerWidth, H = innerHeight, u = Math.max(8, Math.round(W / 110));
+  el.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const cloud = (cx, cy, s) => { let r = ""; const rows = [[2,6],[0,10],[1,9]];
+    rows.forEach(([o, n], j) => { for (let k = 0; k < n; k++) r += `<rect x="${cx + (o + k) * u * s}" y="${cy + j * u * s}" width="${u * s}" height="${u * s}"/>`; }); return r; };
+  const cs = [[.08,.62,1.2],[.55,.12,1],[.72,.55,1.4],[.3,.82,.9],[.88,.25,.8],[.18,.3,.7]];
+  el.innerHTML = `<defs><pattern id="dith" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="rgba(255,255,255,.06)"/><rect x="2" y="2" width="2" height="2" fill="rgba(255,255,255,.06)"/></pattern></defs>
+    <rect width="${W}" height="${H}" fill="url(#dith)"/>
+    <g fill="${P.light}" opacity=".9">${cs.map(([x, y, s]) => cloud(W * x, H * y, s)).join("")}</g>
+    <g fill="${P.line}" opacity=".25">${cs.map(([x, y, s]) => cloud(W * x + u * s * .6, H * y + u * s * .6, s)).join("")}</g>`;
+  el.querySelectorAll("g")[1].parentNode.insertBefore(el.querySelectorAll("g")[1], el.querySelectorAll("g")[0]);
+}
+
+let zTop = 10, opened = 0; const wins = {};
+function win(id, { title, icon, w = 460, html, status, cls = "" }){
+  if (wins[id]) { focusW(id); return wins[id]; }
+  const el = document.createElement("div"); el.className = "w " + cls;
+  const W = osDesk.clientWidth, H = osDesk.clientHeight, ww = Math.min(w, W - 16), n = opened++ % 6;
+  Object.assign(el.style, { width: ww + "px", left: Math.max(8, Math.min(W - ww - 8, 150 + n * 34 + (W - ww - 150) * .25)) + "px", top: Math.max(10, 24 + n * 28) + "px" });
+  el.innerHTML = `<div class="tb"><div class="dots"><b class="x" title="닫기"></b><b class="m" title="최소화"></b></div><div class="t">${ICON[icon] || ""}${title}</div><div style="width:31px"></div></div>
+    <div class="wc">${html}</div>${status ? `<div class="sb">${status}</div>` : ""}`;
+  osDesk.appendChild(el);
+  const tab = document.createElement("span"); tab.textContent = title; tab.onclick = () => { el.style.display = ""; focusW(id); }; osTasks.appendChild(tab);
+  wins[id] = { el, tab };
+  el.querySelector(".x").onclick = e => { e.stopPropagation(); SFX.tap(); el.remove(); tab.remove(); delete wins[id]; };
+  el.querySelector(".m").onclick = e => { e.stopPropagation(); SFX.tap(); el.style.display = "none"; };
+  el.addEventListener("pointerdown", () => focusW(id));
+  dragW(el, el.querySelector(".tb"));
+  focusW(id); SFX.open();
+  return wins[id];
+}
+function focusW(id){ wins[id].el.style.zIndex = ++zTop; wins[id].el.style.display = ""; }
+function dragW(el, h){ let sx, sy, ox, oy;
+  h.addEventListener("pointerdown", e => { if (e.target.closest(".dots") || innerWidth <= 760) return; sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = el.offsetTop; h.setPointerCapture(e.pointerId);
+    h.onpointermove = m => { el.style.left = Math.max(-el.offsetWidth + 80, Math.min(innerWidth - 80, ox + m.clientX - sx)) + "px"; el.style.top = Math.max(0, Math.min(innerHeight - 90, oy + m.clientY - sy)) + "px"; }; });
+  h.addEventListener("pointerup", () => h.onpointermove = null); }
+
+const files = list => `<div class="files">${list.map(f => `<div class="fi" data-open="${f.open}">${ICON[f.icon]}<span>${f.name}</span></div>`).join("")}</div>`;
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]));
+
+const BIO = `<div class="bio"><h1>BOPIL CHOI</h1><div class="dek">The Man. The Myth. The Questionable Career Path.</div>
+<p><i>Who is Bopil Choi? And perhaps more importantly, <b>why</b> is Bopil Choi?</i></p>
+<p>On April 30, 1989, in the humble city of Seosan, South Korea, <b>history was made.</b> Nobody knew it at the time. In fact, most people were simply enjoying their Sunday.</p>
+<p>Born the younger of two children, Choi embarked on what historians might describe as <i>the classic Seosan educational pipeline</i>: Seoryeong Kindergarten, Kkumnara Daycare, Seosan Elementary School, Seoryeong Elementary School, Seosan Middle School, and finally, Seoryeong High School. His commitment to the local education system was nothing short of extraordinary.</p>
+<p>In 2008, at the age of twenty by Korean reckoning, Choi entered Korea University to study Computer and Communications Engineering. It took him just one semester to make a groundbreaking discovery: <i>everyone else was suspiciously good at computers.</i></p>
+<p>Surrounded by science high school graduates, programming prodigies, and people who genuinely enjoyed coding, Choi made a bold executive decision.</p>
+<p class="solo">He would pursue literally anything else.</p>
+<p>It was the winter of 2008.</p>
+<p>Over the following years, he dedicated himself to the broader university experience, exploring romantic relationships, student organizations, and virtually every aspect of campus life that had nothing to do with his degree.</p>
+<p>In a brief and somewhat confusing attempt to reconnect with his major, Choi secured an internship at Samsung Electronics. There, he once again confirmed that engineering was not his calling. <i>Company dinners, however, showed considerable promise.</i></p>
+<p>Then came his international era.</p>
+<p class="solo">Choi took his talents to Turkey.</p><p class="aside">(For one semester, as an exchange student.)</p>
+<p>There, he made lifelong friends, embraced cultural diversity, and developed a truly global mindset. Upon returning to Korea, he almost immediately resumed drinking and wandering around aimlessly, demonstrating a remarkable ability to switch between global and local perspectives.</p>
+<p>And then, somewhere between all the drinking and existential confusion, something happened.</p>
+<p class="solo">He decided to become a television producer.</p>
+<p>Against all reasonable expectations, just six months later, <b>SBS</b>, one of South Korea's major broadcasting networks, offered him a job.</p>
+<p>Whether this was a triumph of talent, an extraordinary stroke of luck, or <i>a serious administrative oversight</i> remains a subject of academic debate.</p>
+<p>Nevertheless, what followed would become the stuff of legend. <i>Or, at the very least, the stuff of this website.</i></p>
+<p class="solo">And so begins the legend of Bopil Choi.</p></div>
+<div class="more"><p>Still curious? There's more to the legend…</p>
+<a class="xbtn go" href="https://namu.wiki/w/%EC%B5%9C%EB%B3%B4%ED%95%84" target="_blank" rel="noopener">${ICON.tree}Click here to read more →</a></div>`;
+
+function errorBox(title, msg){
+  win("err" + Date.now(), { title, icon:"warn", w:340, html:`<div class="err">${ICON.warn}<div>${esc(msg).replace(/\n/g, "<br>")}</div></div><div class="btns" style="display:flex;justify-content:flex-end;margin-top:16px"><span class="xbtn" data-close>확인</span></div>` });
+  SFX.error();
+}
+
+function OPEN(key){
+  const [k, arg] = key.split(":");
+  if (k === "about")   return win("about", { title:"About_me.txt", icon:"doc", w:560, html:BIO, status:"<span>Ln 1, Col 1</span><span>UTF-8</span>" });
+  if (k === "tv")      return win("tv", { title:"Programs (TV Show)", icon:"folderTV", w:430, html:files(TV.map((t, i) => ({ name:t.file, icon:"exe", open:"prog:" + i }))), status:`<span>${TV.length}개 개체</span><span>C:\\Bopil\\TV</span>` });
+  if (k === "soft")    return win("soft", { title:"Programs (Software)", icon:"folderSW", w:380, html:files(SOFT.map((s, i) => ({ name:s.file, icon:s.file.endsWith(".html") ? "web" : "disk", open:"setup:" + i }))), status:`<span>${SOFT.length}개 개체</span><span>C:\\Bopil\\Software</span>` });
+  if (k === "fav")     return win("fav", { title:"Favorites", icon:"folderFav", w:380, html:FAVORITES.length ? files(FAVORITES.map((f, i) => ({ name:f.name, icon:f.icon || "star", open:"favlink:" + i }))) : `<div class="empty">이 폴더는 비어 있습니다.<br>곧 채워집니다.</div>`, status:`<span>${FAVORITES.length}개 개체</span><span></span>` });
+  if (k === "contact") return win("contact", { title:"Contact", icon:"folderCt", w:470, html:files(CONTACT.map((c, i) => ({ name:c.name, icon:c.icon, open:"ct:" + i }))), status:`<span>${CONTACT.length}개 개체</span><span>${EMAIL}</span>` });
+  if (k === "invest")  return win("invest", { title:"Investing — Weather.exe", icon:"chart", w:440, cls:"inv",
+    html:`<div class="inv"><div class="date">${INVEST.date}</div><img src="${encodeURI(INVEST.weather)}" alt="">
+      <ul><li><b>주요 투자 섹터:</b> ${INVEST.sectors}</li><li><b>지금 투자 마인드:</b> ${INVEST.mind}</li></ul><p class="last"><b>${INVEST.last}</b></p></div>`, status:"<span>⛈ Severe weather</span><span>Portfolio</span>" });
+  if (k === "prog") { const t = TV[+arg], id = "prog" + arg;
+    const w_ = win(id, { title:t.file, icon:"exe", w:400, html:`<div class="load">${esc(t.file)} 실행 중...<div class="bar"></div></div>` });
+    const bar = w_.el.querySelector(".bar"); let n = 0;
+    const iv = setInterval(() => { bar.insertAdjacentHTML("beforeend", "<i></i>"); if (++n > 18) { clearInterval(iv);
+      w_.el.querySelector(".wc").innerHTML = `<div class="prog"><span class="mono" style="opacity:.6">SBS · ${t.role}</span><h2>${esc(t.title)}</h2><div class="meta">${t.years}</div>
+        <div class="poster">${t.poster ? `<img src="${t.poster}" alt="">` : "POSTER"}</div>
+        ${t.link ? `<a class="xbtn go" href="${t.link}" target="_blank" rel="noopener">공식 페이지 →</a>` : `<span class="xbtn" data-close>닫기</span>`}</div>`; } }, 45);
+    return; }
+  if (k === "setup") { const s = SOFT[+arg];
+    return win("setup" + arg, { title:`${s.title} 설치 마법사`, icon:s.file.endsWith(".html") ? "web" : "disk", w:520,
+      html:`<div class="setup"><div class="side">${ICON[s.file.endsWith(".html") ? "web" : "disk"]}</div><div>
+        <h3>${esc(s.title)} <span style="opacity:.6;font-size:13px">${esc(s.en)}</span></h3><div class="sub">${s.type}</div>
+        <ul>${s.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+        <a class="xbtn go" href="${s.download}" ${s.download.startsWith("http") ? "" : "download"}>다운로드 ↓</a></div></div>`, status:"<span>Setup</span><span>v1.0</span>" }); }
+  if (k === "ct") { const c = CONTACT[+arg];
+    if (c.link) { if (c.link.startsWith("mailto:")) location.href = c.link; else window.open(c.link, "_blank", "noopener"); return; }
+    return errorBox(c.name, c.error || `${c.name} 주소가 아직 등록되지 않았습니다.`); }
+  if (k === "favlink") { const f = FAVORITES[+arg]; if (f.link) window.open(f.link, "_blank", "noopener"); }
+}
+osDesk.addEventListener("click", e => {
+  const c = e.target.closest("[data-close]"); if (c) { const w = c.closest(".w"); const id = Object.keys(wins).find(k => wins[k].el === w); if (id) { wins[id].el.remove(); wins[id].tab.remove(); delete wins[id]; } SFX.tap(); return; }
+  const t = e.target.closest("[data-open]"); if (t) { SFX.click(); OPEN(t.dataset.open); }
+});
+
+function buildDesktop(){
+  osDesk.querySelectorAll(".dico").forEach(d => d.remove());
+  const mob = innerWidth <= 760;
+  DESK_ICONS.forEach((d, i) => {
+    const el = document.createElement("div"); el.className = "dico"; el.dataset.open = d.open; el.innerHTML = ICON[d.icon] + `<span>${d.name}</span>`;
+    if (mob) { el.style.left = (4 + (i % 3) * 32) + "%"; el.style.top = (20 + Math.floor(i / 3) * 112) + "px"; }
+    else { el.style.left = "16px"; el.style.top = (18 + i * 98) + "px"; }
+    osDesk.appendChild(el);
+  });
+}
+
+function openOS(first){
+  if (mode === "os") { if (first) OPEN(first); return; }
+  mode = "os"; SFX.click();
+  const f = screenPose(); tgtPos = f.pos; tgtLook = f.look;
+  document.body.classList.add("inos"); tip.style.opacity = 0;
+  setTimeout(() => { drawSky(); buildDesktop(); os.classList.add("on"); requestAnimationFrame(() => os.classList.add("show")); SFX.boot();
+    if (first) setTimeout(() => OPEN(first), 250); }, 900);
+}
+function closeOS(){
+  os.classList.remove("show");
+  setTimeout(() => { os.classList.remove("on"); Object.keys(wins).forEach(k => { wins[k].el.remove(); wins[k].tab.remove(); delete wins[k]; }); opened = 0; }, 450);
+  document.body.classList.remove("inos"); credits.classList.remove("on"); mode = "desk"; tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone();
+}
+document.getElementById("osExit").onclick = () => { SFX.tap(); closeOS(); };
+document.getElementById("osSound").onclick = () => toggleSound();
+setInterval(() => { const d = new Date(), h = d.getHours(); document.getElementById("osClock").textContent = `${h < 12 ? "AM" : "PM"} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`; }, 1000);
+addEventListener("resize", () => { if (mode === "os") { drawSky(); buildDesktop(); } });
+
+/* ══════════ 입력 ══════════ */
+function toggleSound(){ soundOn = !soundOn; document.getElementById("osSound").textContent = soundOn ? "♪" : "×"; }
+addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (mode === "os") closeOS(); else if (mode === "frame" || mode === "diary") closeFrame(); credits.classList.remove("on"); }
+  if (mode === "desk" && e.key.length === 1) { SFX.tap(); anim.keyboard = performance.now(); }
+});
+
+const NAV = [["About me","about"],["Programs(TV Show)","tv"],["Programs(Software)","soft"],["Contact","contact"]];
+document.getElementById("nav").innerHTML = NAV.map(([t, id]) => `<a data-id="${id}">${t}</a>`).join("");
+document.querySelectorAll("#nav a").forEach(a => a.onclick = () => openOS(a.dataset.id));
+
+const credits = document.getElementById("credits");
+document.getElementById("creditsList").innerHTML = CREDITS.map(c => `<li>${c}</li>`).join("");
+document.getElementById("osCredits").onclick = () => credits.classList.toggle("on");
+document.getElementById("creditsX").onclick = () => credits.classList.remove("on");
+
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tip = document.getElementById("tip");
+function pick(x, y){
+  ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(Object.values(objects), true).find(h => h.object.isMesh);
+  if (!hit) return null; let o = hit.object; while (o && !o.userData.id) o = o.parent; return o?.userData.id || null;
+}
+addEventListener("pointermove", e => {
+  sm.tx = e.clientX / innerWidth * 2 - 1; sm.ty = e.clientY / innerHeight * 2 - 1;
+  if (e.target !== canvas || mode !== "desk") { hovered = null; tip.style.opacity = 0; return; }
+  const id = pick(e.clientX, e.clientY); hovered = id; canvas.style.cursor = id ? "pointer" : "default";
+  if (id) { const l = objects[id].userData.drawer ? ["Drawer", objects[id].userData.open ? "닫기" : "열기"] : LABEL[id] || ["", id];
+    tip.innerHTML = `<small>${l[0]}</small><b>${l[1]}</b>`; tip.style.left = e.clientX + "px"; tip.style.top = e.clientY + "px"; tip.style.opacity = 1; }
+  else tip.style.opacity = 0;
+});
+let down = null, panStart = 0;
+canvas.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; panStart = panX; });
+canvas.addEventListener("pointermove", e => {
+  if (!down || mode !== "desk" || innerWidth > 760) return;
+  panX = Math.max(-3, Math.min(3, panStart - (e.clientX - down[0]) / innerWidth * 7));
+  HOME.pos.x = 1.26 + panX; HOME.look.x = panX * .9; tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone();
+});
+canvas.addEventListener("pointerup", e => {
+  const d = down; down = null;
+  if (d && (mode === "frame" || mode === "diary") && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 8) { const fx = pick(e.clientX, e.clientY); if (fx !== mode) closeFrame(); return; }
+  if (!d || mode !== "desk" || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 8) return;
+  const id = pick(e.clientX, e.clientY); if (id) act(id);
+});
+
+function resize(){
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  if (w <= 760) { camera.fov = 40; HOME.pos.set(1.26 + panX, 11, 15); HOME.look.set(panX * .9, 2.2, 0); }
+  else { camera.fov = 30; HOME.pos.set(4.2, 9.5, 15.5); HOME.look.set(.2, 2.3, 0); }
+  camera.updateProjectionMatrix();
+  if (mode === "os") { const f = screenPose(); tgtPos = f.pos; tgtLook = f.look; }
+  else if (mode === "frame") { const f = framePose(); tgtPos = f.pos; tgtLook = f.look; }
+  else if (mode === "diary") { const f = diaryPose(); tgtPos = f.pos; tgtLook = f.look; }
+  else { tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone(); }
+}
+addEventListener("resize", resize); resize();
+
+/* ══════════ 루프 ══════════ */
+function loop(t){
+  sm.x += (sm.tx - sm.x) * .05; sm.y += (sm.ty - sm.y) * .05;
+  curPos.lerp(tgtPos, .06); curLook.lerp(tgtLook, .07);
+  if (diaryParts.closed) { const op = mode === "diary", D = diaryParts;
+    if (op && D.openG.parent !== D.g) { D.g.add(D.openG); D.g.remove(D.closed); }
+    if (!op && D.closed.parent !== D.g) { D.g.add(D.closed); D.g.remove(D.openG); } }
+  { const m = photoMat.userData.mix; m.value += ((mode === "frame" ? 1 : 0) - m.value) * .05; }
+  const sway = mode === "desk" ? .6 : 0;
+  camera.position.set(curPos.x + sm.x * sway, curPos.y - sm.y * sway * .5, curPos.z); camera.lookAt(curLook);
+  for (const [id, o] of Object.entries(objects)) {
+    const u = o.userData, hov = id === hovered && mode === "desk";
+    if (u.drawer) { const z = u.baseZ + (u.open ? 1.15 : hov ? .18 : 0) * (u.k || 1); o.position.z += (z - o.position.z) * .12; continue; }
+    let y = u.baseY + (hov && id !== "keyboard" && id !== "mouse" ? .1 : 0);
+    if (anim[id]) { const k = (t - anim[id]) / 1000, len = id === "keyboard" ? 1.1 : .25;
+      if (k < len) y = u.baseY - (id === "keyboard" ? .03 * Math.abs(Math.sin(k * 40)) : .03 * Math.sin(k / len * Math.PI)); else anim[id] = 0; }
+    o.position.y += (y - o.position.y) * .3;
+  }
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+setPhoto(0); drawDiary(); FONT_READY.then(() => { setPhoto(pi); }); document.fonts?.load('112px "Nanum Pen Script"', '가').then(drawDiary).catch(() => {});
+loadModels();
 </script>
 </body>
 </html>
