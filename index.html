@@ -838,16 +838,16 @@ function drawFamily(c, W, H){
 
   /* 하늘 */
   c.fillStyle = BLUE; c.fillRect(0, 0, W, H);
-  // 햇살 줄
-  c.save(); c.globalAlpha = .13; c.fillStyle = PAPER;
-  for (let i = 0; i < 12; i++) { const a = -Math.PI + i * Math.PI / 11; c.beginPath(); c.moveTo(345, 560);
-    c.lineTo(345 + Math.cos(a - .05) * 900, 560 + Math.sin(a - .05) * 900); c.lineTo(345 + Math.cos(a + .05) * 900, 560 + Math.sin(a + .05) * 900); c.closePath(); c.fill(); }
-  c.restore();
-  // 해
-  ell(345, 545, 92, 92); fill(SUN, 6);
+  // 하늘: 가로 띠 그라데이션 (방사형 햇살 없이)
+  [[0, 140, "#2c45c4"], [140, 300, "#3651d4"], [300, 440, "#4a64de"], [440, 560, "#6079e6"]].forEach(([y0, y1, col]) => { c.fillStyle = col; c.fillRect(0, y0, W, y1 - y0); });
+  // 해: 오른쪽 위에 작게, 테두리만 둥글게
+  ell(560, 150, 44, 44); fill(SUN, 5);
+  // 새 두 마리
+  c.strokeStyle = DEEP; c.lineWidth = 4;
+  [[150, 250, 1], [200, 280, .8]].forEach(([x, y, k]) => { c.beginPath(); c.moveTo(x - 16 * k, y); c.quadraticCurveTo(x - 8 * k, y - 10 * k, x, y); c.quadraticCurveTo(x + 8 * k, y - 10 * k, x + 16 * k, y); c.stroke(); });
   // 구름 (픽셀)
   const cloud = (x, y, u) => { c.fillStyle = PAPER; [[2,0,6],[0,1,10],[1,2,9]].forEach(([o, r, n]) => c.fillRect(x + o*u, y + r*u, n*u, u)); };
-  cloud(40, 120, 18); cloud(430, 210, 15); cloud(250, 60, 11);
+  cloud(40, 110, 18); cloud(380, 300, 15); cloud(260, 60, 11);
 
   /* 땅 */
   c.beginPath(); c.moveTo(0, 560); c.lineTo(W, 560); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); fill(IVORY, 0);
