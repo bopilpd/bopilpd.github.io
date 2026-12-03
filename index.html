@@ -329,7 +329,10 @@ const CREDITS = [
 ];
 
 // 모니터 속 프로그램들
-// TV Show 창: 후기(notes) + 사진/영상 슬라이드(media). 영상은 { video:"경로.mp4", poster:"썸네일.jpg" }
+// TV Show 창: 후기(notes) + 사진 슬라이드
+//   photos: 사진 폴더. 그 안에 1.jpg, 2.jpg, 3.jpg … 를 넣으면 자동으로 다 뜸 (번호는 빠짐없이 이어지게)
+//   videos: 영상 끼워넣기. after:3 = 3번 사진 다음에
+const PHOTO_EXT = ["jpg", "jpeg", "png", "webp"];   // 이 확장자들을 순서대로 찾아봄
 const TV = [
   { file:"런닝맨.exe", title:"런닝맨", logo:"img/logo_runningman.png", period:"2020년 3월 ~ 2022년 8월", episodes:"총 124회 (494회 - 617회)",
     notes:["어린 나이에 너무 좋은 기회를 얻음",
@@ -338,7 +341,7 @@ const TV = [
            "오래했다는 생각, 그리고 머리가 좀 커져서 건방진 생각이 들어 그만뒀지만 지금 돌이켜보면 사실 몇 년 더해도 괜찮았을 거 같음",
            "지금도 그래도 대부분 챙겨보는 중",
            "유튜브 덕에 프로그램도 나도 덕을 많이 봄. 고마워요 디지털팀❤️"],
-    media:[1,2,3,4,5].map(i => `img/rm/${i}.jpg`) },
+    photos:"img/rm" },
   { file:"수학없는 수학여행.exe", title:"수학없는 수학여행", logo:"img/logo_suhak.png", period:"2023년 초", episodes:"총 10회",
     notes:["2023년 초 방영된 10부작 여행 버라이어티",
            "일단 코로나 때문에 못 해본 해외촬영의 한을 풀고 싶었음",
@@ -351,8 +354,7 @@ const TV = [
            "요새는 뭐 전처럼 연락 주고 받진 않지만 마음 속으로 서로서로 응원하고 있음",
            "약간 아픈 손가락 같은 프로그램임. 하지만 애정도도 매우 큰",
            "훗날 역사가 재평가할것...."],
-    media:["img/suhak/1.jpg", "img/suhak/2.jpg", "img/suhak/3.jpg", { video:"img/suhak/video.mp4", poster:"img/suhak/video_poster.jpg" },
-           "img/suhak/4.jpg", "img/suhak/5.jpg", "img/suhak/6.jpg", "img/suhak/7.jpg", "img/suhak/8.jpg"] },
+    photos:"img/suhak", videos:[{ after:3, video:"img/suhak/video.mp4", poster:"img/suhak/video_poster.jpg" }] },
   { file:"틈만나면.exe", title:"틈만나면,", logo:"img/logo_teum.png", period:"2024 ~ 현재", episodes:"",
     notes:["현재 진행형 프로그램",
            "내 평생의 은인인 유느님 덕에 가능했던 프로그램",
@@ -362,7 +364,7 @@ const TV = [
            "예능 PD로서 만나기 쉽지 않은 출연자랑도 하루 촬영하는게 내 커리어에도 큰 경험",
            "틈 시간 신청하면 실제로 인터뷰하고 찾아가는데 조금 더 많이 신청하셨으면 좋겠다"],
     button:{ label:"틈 시간 신청", link:"https://form.naver.com/response/Rbk8qUrwRMXKwsUrAQ7cSA" },
-    media:[1,2,3,4,5].map(i => `img/teum/${i}.jpg`) },
+    photos:"img/teum" },
 ];
 const SOFT = [
   { file:"자막 조연출.exe", title:"자막 조연출", en:"Jamak AD", type:"Windows 10 / 11 · .zip",
@@ -1092,6 +1094,25 @@ const BIO = `<div class="bio"><h1>BOPIL CHOI</h1><div class="dek">The Man. The M
 const ABOUT = () => `<div class="about"><figure class="kid"><img src="${encodeURI(ABOUT_PHOTO)}" alt="">
   <figcaption>fig.1 — Seosan, c. 1990</figcaption></figure><div class="txtcol">${BIO}</div></div>`;
 
+// 폴더 속 1, 2, 3 … 번 사진을 없는 번호가 나올 때까지 찾기 (한 번 찾으면 기억)
+const mediaCache = {};
+const exists = src => new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = src; });
+async function findPhotos(folder){
+  const list = [];
+  for (let i = 1; i <= 99; i++) {
+    let found = null;
+    for (const ext of PHOTO_EXT) { const src = `${folder}/${i}.${ext}`; if (await exists(src)) { found = src; break; } }
+    if (!found) break; list.push(found);
+  }
+  return list;
+}
+function loadMedia(t){
+  if (mediaCache[t.file]) return mediaCache[t.file];
+  return mediaCache[t.file] = (t.photos ? findPhotos(t.photos) : Promise.resolve([])).then(list => {
+    [...(t.videos || [])].sort((a, b) => b.after - a.after).forEach(v => list.splice(Math.min(v.after, list.length), 0, v));
+    return list;
+  });
+}
 // 사진·영상 슬라이드
 const slider = list => `<div class="sl" data-i="0" data-n="${list.length}"><div class="stage">${list.map((m, i) => typeof m === "string"
     ? `<img src="${m}" alt="" loading="lazy" class="${i ? "" : "on"}">`
@@ -1168,15 +1189,18 @@ function OPEN(key){
     html:`<div class="inv"><div class="date">${INVEST.date}</div><img src="${encodeURI(INVEST.weather)}" alt="">
       <ul><li><b>주요 투자 섹터:</b> ${INVEST.sectors}</li><li><b>지금 투자 마인드:</b> ${INVEST.mind}</li></ul><p class="last"><b>${INVEST.last}</b></p></div>`, status:"<span>⛈ Severe weather</span><span>Portfolio</span>" });
   if (k === "prog") { const t = TV[+arg], id = "prog" + arg;
-    const w_ = win(id, { title:t.file, icon:"exe", w:t.media?.length ? 900 : 480, html:`<div class="load">${esc(t.file)} 실행 중...<div class="bar"></div></div>` });
+    const mediaP = loadMedia(t);
+    const w_ = win(id, { title:t.file, icon:"exe", w:t.photos || t.videos ? 900 : 480, html:`<div class="load">${esc(t.file)} 실행 중...<div class="bar"></div></div>` });
     const bar = w_.el.querySelector(".bar"); let n = 0;
-    const iv = setInterval(() => { bar.insertAdjacentHTML("beforeend", "<i></i>"); if (++n > 18) { clearInterval(iv);
+    const iv = setInterval(async () => { bar.insertAdjacentHTML("beforeend", "<i></i>"); if (++n > 18) { clearInterval(iv);
+      const media = await mediaP; if (!w_.el.isConnected) return;
+      if (!media.length) w_.el.style.width = Math.min(480, osDesk.clientWidth - 16) + "px";
       w_.el.querySelector(".wc").innerHTML = `<div class="prog"><div class="logo"><img src="${t.logo}" alt="${esc(t.title)}"></div>
         <div class="pcols"><div class="ptext">
         <table class="spec"><tr><th>방송 기간</th><td>${esc(t.period)}</td></tr>${t.episodes ? `<tr><th>연출 회차</th><td>${esc(t.episodes)}</td></tr>` : ""}<tr><th>채널</th><td>SBS</td></tr></table>
         ${t.notes.length ? `<div class="notes"><div class="h">— 연출 후기.txt</div><ul>${t.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>` : `<div class="empty">후기 작성 중...</div>`}
         ${t.button ? `<a class="bigbtn" href="${t.button.link}" target="_blank" rel="noopener">▶ ${esc(t.button.label)}<small>신청하러 가기</small></a>` : ""}
-        </div>${t.media?.length ? slider(t.media) : ""}</div>
+        </div>${media.length ? slider(media) : ""}</div>
         <div style="text-align:right;margin-top:14px"><span class="xbtn" data-close>닫기</span></div></div>`;
       initSlider(w_.el); } }, 45);
     return; }
