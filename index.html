@@ -664,19 +664,20 @@ function fit(model, size, rotY = 0){
 }
 function putInDrawer(h, drawer, [SX, SY, SZ]){
   desk.updateMatrixWorld(true);
-  // 옆으로 눕힌 헤드폰, 길이 0.95
-  const lie = new THREE.Group(); lie.add(h); h.rotation.z = Math.PI / 2; h.rotation.y = .35; lie.updateMatrixWorld(true);
+  // 바닥에 눕힌 헤드폰, 길이 0.85
+  const lie = new THREE.Group(); lie.add(h); h.rotation.z = Math.PI / 2; lie.updateMatrixWorld(true);
   const hb = new THREE.Box3().setFromObject(lie), hs = hb.getSize(new THREE.Vector3()), hc = hb.getCenter(new THREE.Vector3());
-  const k = .95 / Math.max(hs.x, hs.z); h.position.set(-hc.x, -hb.min.y, -hc.z); lie.updateMatrixWorld(true);
+  const k = .85 / Math.max(hs.x, hs.z); h.position.set(-hc.x, -hb.min.y, -hc.z); lie.updateMatrixWorld(true);
   // 서랍 바닥 높이: 서랍 가운데 위에서 아래로 쏴서 찾기
   const db = new THREE.Box3().setFromObject(drawer), c = db.getCenter(new THREE.Vector3());
   c.z = db.max.z - .62;   // 서랍은 길어서 열었을 때 보이는 앞쪽에 둠
   const rc = new THREE.Raycaster(new THREE.Vector3(c.x, db.max.y + 1, c.z), new THREE.Vector3(0, -1, 0));
   const hit = rc.intersectObject(drawer, true).find(x => x.object.isMesh && x.point.y < db.max.y - .05);
   const floor = new THREE.Vector3(c.x, hit ? hit.point.y + .005 : db.min.y + (db.max.y - db.min.y) * .15, c.z);
+  // 서랍 축이 돌아가 있거나 늘어나 있어도 월드 기준으로 바로 놓이게 행렬로 직접 계산
   const wrap = new THREE.Group(); wrap.add(lie);
-  drawer.worldToLocal(wrap.position.copy(floor));
-  const ws = drawer.getWorldScale(new THREE.Vector3()); wrap.scale.set(k / ws.x, k / ws.y, k / ws.z);
+  const want = new THREE.Matrix4().compose(floor, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -.25), new THREE.Vector3(k, k, k));
+  wrap.matrixAutoUpdate = false; wrap.matrix.copy(drawer.matrixWorld).invert().multiply(want);
   drawer.add(wrap); clickable("headphones", wrap);
 }
 async function loadDeskSet(GLTFLoader){
