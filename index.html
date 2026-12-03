@@ -31,7 +31,7 @@
   a{color:inherit}
   .mono{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
   canvas{display:block;outline:none;touch-action:none}
-  #c{position:fixed;inset:0;width:100%;height:100%}   /* 꼭 화면 크기로 고정: 안 그러면 레티나·폰(픽셀 2배)에서 그림이 2배로 커져 클릭 위치가 어긋남 */
+  #c{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s ease}   /* 꼭 화면 크기로 고정: 안 그러면 레티나·폰(픽셀 2배)에서 그림이 2배로 커져 클릭 위치가 어긋남 */
   .grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.22;mix-blend-mode:multiply;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
@@ -720,8 +720,8 @@ async function loadModels(){
   const SPECIAL = ["frame", "desk", "keyboard", "mouse", "mug", "notebook", "headphones"];
   const list = Object.entries(MODELS).filter(([k, p]) => p && !SPECIAL.includes(k));
   const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
-  if (MODELS.frame) loadFrame(GLTFLoader).catch(e => console.warn("액자 모델을 불러오지 못했어요:", e));
-  loadDeskSet(GLTFLoader).then(() => setTimeout(() => setZoom(zoom), 50));
+  const pFrame = MODELS.frame ? loadFrame(GLTFLoader).catch(e => console.warn("액자 모델을 불러오지 못했어요:", e)) : null;
+  const pDesk = loadDeskSet(GLTFLoader).then(() => setTimeout(() => setZoom(zoom), 50));
   const loader = new GLTFLoader();
   for (const [key, path] of list) {
     try {
@@ -752,6 +752,7 @@ async function loadModels(){
       }
     } catch (e) { console.warn("모델을 불러오지 못했어요:", path, e); }
   }
+  await Promise.all([pFrame, pDesk]);
 }
 
 
@@ -1192,7 +1193,7 @@ const BIO = `<div class="bio"><h1>BOPIL CHOI</h1><div class="dek">The Man. The M
   <span class="ico">${ICON.tree}</span><span class="txt"><b>NAMU WIKI</b><small>Click here to read more ▶▶</small></span><span class="new">NEW!</span></a>
 <div class="bv">★ best viewed in 800×600 ★</div></div>`;
 const ABOUT = () => `<div class="about"><figure class="kid"><img src="${encodeURI(ABOUT_PHOTO)}" alt="">
-  <figcaption>아마 2살? 3살?</figcaption></figure><div class="txtcol">${BIO}</div></div>`;
+  <figcaption>태어난 지 3일 만에 걷기 시작하던 모습</figcaption></figure><div class="txtcol">${BIO}</div></div>`;
 
 // 폴더 속 1, 2, 3 … 번 사진을 없는 번호가 나올 때까지 찾기 (한 번 찾으면 기억)
 const mediaCache = {};
@@ -1476,6 +1477,9 @@ function updateHome(){
   const e = zoom * zoom * (3 - 2 * zoom);
   HOME.pos.lerpVectors(FARV.pos, NEARV.pos, e); HOME.look.lerpVectors(FARV.look, NEARV.look, e);
 }
+let revealed = false;
+function revealScene(){ if (revealed) return; revealed = true;
+  setTimeout(() => { canvas.style.opacity = 1; curPos.copy(HOME.pos).add(new THREE.Vector3(4, 8, 16)); curLook.copy(HOME.look); }, 80); }
 function resize(){
   // 화면에 실제로 그려지는 캔버스 크기 기준 (폰 주소창이 들어가고 나와도 클릭 위치가 안 어긋나게)
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
@@ -1523,7 +1527,9 @@ function loop(t){
 }
 requestAnimationFrame(loop);
 setPhoto(0); drawDiary(); FONT_READY.then(() => { setPhoto(pi); }); document.fonts?.load('112px "Nanum Pen Script"', '가').then(drawDiary).catch(() => {});
-loadModels();
+// 3D 모델이 다 바뀌어 들어온 뒤에 화면을 보여줌 (임시 모양이 잠깐 비치지 않게). 6초 넘으면 그냥 보여줌
+loadModels().catch(() => {}).finally(() => revealScene());
+setTimeout(() => revealScene(), 6000);
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "81b5a2bea7aa46559e6f5645146449ff"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
