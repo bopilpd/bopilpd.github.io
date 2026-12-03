@@ -19,8 +19,8 @@
   /* Retro Windows 폰트: 영문 = MS Sans Serif(Win95/98), 한글 = Galmuri11 (둘 다 fonts/ 폴더) */
   @font-face{font-family:"W98";font-weight:400;font-display:swap;src:url(fonts/ms_sans_serif.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193}
   @font-face{font-family:"W98";font-weight:700;font-display:swap;src:url(fonts/ms_sans_serif_bold.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193}
-  @font-face{font-family:"W98";font-weight:400;font-display:swap;src:url(fonts/Galmuri11.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+AC00-D7A3,U+FF00-FFEF,U+25A0-25FF}
-  @font-face{font-family:"W98";font-weight:700;font-display:swap;src:url(fonts/Galmuri11-Bold.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+AC00-D7A3,U+FF00-FFEF,U+25A0-25FF}
+  @font-face{font-family:"W98";font-weight:400;font-display:swap;src:url(fonts/Galmuri11.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+AC00-D7A3,U+FF00-FFEF,U+25A0-25FF,U+2660-2667}
+  @font-face{font-family:"W98";font-weight:700;font-display:swap;src:url(fonts/Galmuri11-Bold.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+AC00-D7A3,U+FF00-FFEF,U+25A0-25FF,U+2660-2667}
   :root{--blue:#3651d4;--deep:#1b2766;--ivory:#efebe2;--paper:#f6f3ec;--accent:#ffd84a;
         --retro:"W98",monospace;--serif:var(--retro);--mono:var(--retro);--sans:var(--retro);--pixel:var(--retro)}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -38,6 +38,7 @@
   header > *{pointer-events:auto}
   .who b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1}
   .who span{opacity:.75}
+  .who .intro{margin-top:14px;font-size:11.5px;line-height:1.75;opacity:.72;max-width:300px}
   header nav{display:flex;gap:22px}
   header nav a{cursor:pointer;text-transform:none;border-bottom:1px solid transparent}
   header nav a:hover{border-color:var(--ivory)}
@@ -135,6 +136,9 @@
   .setup .side svg{width:64px;height:64px}
   .setup h3{font-size:18px;margin-bottom:2px}
   .setup .sub{opacity:.7;margin-bottom:10px}
+  .setup .badge{display:inline-block;margin-bottom:10px;padding:3px 8px;border:1.5px solid var(--deep);background:var(--accent);font-size:12px}
+  .setup .dl{display:flex;gap:8px;flex-wrap:wrap}
+  .setup .tip2{margin-top:10px;font-size:11.5px;opacity:.7;line-height:1.5}
   .setup ul{list-style:none;line-height:1.9;margin-bottom:14px}
   .setup li::before{content:"▸ ";color:var(--blue)}
 
@@ -150,6 +154,86 @@
   .err svg{width:36px;height:36px;flex:none}
   .err + .btns{display:flex;justify-content:flex-end;margin-top:16px}
 
+
+  /* About me: 사진 + 글 */
+  .about{display:flex;gap:22px;align-items:flex-start}
+  .about .txtcol{flex:1;min-width:0}
+  .kid{flex:none;width:210px;position:sticky;top:0;background:var(--paper);border:1.5px solid var(--deep);box-shadow:4px 4px 0 var(--deep);padding:8px 8px 6px;transform:rotate(-1.5deg)}
+  .kid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;filter:url(#duo) contrast(1.05);image-rendering:auto}
+  .kid figcaption{font-size:11px;margin-top:6px;opacity:.75;text-align:center}
+  /* 나무위키 = 옛날 홈페이지 배너 버튼 */
+  .namu{display:inline-flex;align-items:center;gap:10px;position:relative;padding:6px 16px 6px 8px;text-decoration:none;color:var(--paper);
+        background:var(--blue) radial-gradient(rgba(255,255,255,.22) 1px,transparent 1px) 0 0/4px 4px;
+        border:2px solid;border-color:#9fb0f0 var(--deep) var(--deep) #9fb0f0;box-shadow:0 0 0 2px var(--deep),5px 5px 0 2px var(--deep)}
+  .namu .ico{width:38px;height:38px;background:var(--paper);border:2px solid;border-color:var(--deep) #fff #fff var(--deep);display:flex;align-items:center;justify-content:center}
+  .namu .ico svg{width:30px;height:30px}
+  .namu .txt{display:flex;flex-direction:column;text-align:left;line-height:1.25}
+  .namu .txt b{font-size:17px;letter-spacing:.12em;text-shadow:2px 2px 0 var(--deep)}
+  .namu .txt small{font-size:11px;color:var(--accent)}
+  .namu .new{position:absolute;top:-11px;right:-14px;background:var(--accent);color:var(--deep);font-size:10px;font-weight:700;padding:2px 5px;border:1.5px solid var(--deep);transform:rotate(8deg);animation:bl 1s steps(1) infinite}
+  .namu:hover{background-color:var(--deep)}
+  .namu:active{transform:translate(3px,3px);box-shadow:0 0 0 2px var(--deep),2px 2px 0 2px var(--deep)}
+  .bv{margin-top:14px;font-size:10px;opacity:.55;letter-spacing:.08em}
+  /* TV Show 로고 아이콘 */
+  .fi.logo{width:138px}
+  .fi.logo img{height:58px;max-width:128px;object-fit:contain;filter:drop-shadow(2px 2px 0 rgba(27,39,102,.55))}
+  .prog .logo{display:flex;justify-content:center;align-items:center;height:150px;margin:-4px -6px 14px;border:1.5px solid var(--deep);
+              background:var(--blue) radial-gradient(rgba(255,255,255,.18) 1px,transparent 1px) 0 0/5px 5px}
+  .prog .logo img{max-height:120px;max-width:86%;object-fit:contain;filter:drop-shadow(3px 3px 0 rgba(27,39,102,.7))}
+  .spec{border-collapse:collapse;width:100%;margin-bottom:12px}
+  .spec th,.spec td{border:1.5px solid var(--deep);padding:6px 9px;text-align:left;font-size:12.5px}
+  .spec th{width:84px;background:#e3ddcf;font-weight:400}
+  .notes .h{font-size:12px;opacity:.7;margin-bottom:6px}
+  .notes ul{list-style:none;line-height:1.75;font-size:13.5px}
+  .notes li{padding-left:16px;position:relative;margin-bottom:4px}
+  .notes li::before{content:"▸";position:absolute;left:0;color:var(--blue)}
+  /* 메일 */
+  .mailbox p{margin-bottom:10px}
+  .copyrow{display:flex;gap:8px}
+  .copyrow input{flex:1;min-width:0;font-family:var(--retro);font-size:14px;padding:6px 8px;border:1.5px solid var(--deep);background:#fff;color:var(--deep);box-shadow:inset 2px 2px 0 #c9c4b6;user-select:all;-webkit-user-select:all}
+  .mailbox .ok{height:18px;margin-top:8px;color:var(--blue);font-size:12px}
+  /* 버디버디 */
+  .w.buddy{border-color:#3d6b12;box-shadow:6px 6px 0 #3d6b12}
+  .w.buddy .tb{background:linear-gradient(#f4fbe3,#c4e888);border-bottom-color:#3d6b12;color:#2b4a0c}
+  .w.buddy .tb .t{background:transparent;font-weight:700;letter-spacing:.06em}
+  .w.buddy .tb .dots b{border-color:#3d6b12}
+  .w.buddy .wc{padding:0;background:#f7fbe9}
+  .bb .art{height:230px;border-bottom:2px solid #a9cf63;overflow:hidden}
+  .bb .art svg{display:block;width:100%;height:100%}
+  .bb .login{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;padding:14px 14px 10px;background:linear-gradient(#f6f8c9,#e9efab);font-family:"Gulim","굴림",var(--retro);color:#2b3a10}
+  .bb .login > label{font-size:13px}
+  .bb .login input[type=text],.bb .login input[type=password]{grid-column:2;width:100%;border:1.5px solid #c2cf6b;border-radius:12px;padding:5px 10px;font-size:13px;background:#fff;outline:none}
+  .bb .login input:focus{border-color:#7aa82a}
+  .bb .login button{grid-column:3;grid-row:1/3;align-self:stretch;border:1.5px solid #b9c46a;border-radius:8px;background:linear-gradient(#fffde8,#efe9a8);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:0 12px;color:#2b3a10}
+  .bb .login button:active{transform:translate(1px,1px)}
+  .bb .chk{grid-column:1/4;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;justify-content:flex-end}
+  .bb .chk .dis{opacity:.45}
+  .bb .links{display:flex;justify-content:space-between;padding:7px 12px;font-size:12px;background:#f3f6d6;border-top:1.5px solid #c9d57e;color:#2b3a10}
+  .w.alert{z-index:9999}
+
+
+  /* TV Show 창: 글 + 사진 슬라이드 */
+  .pcols{display:flex;gap:20px;align-items:flex-start}
+  .ptext{flex:1;min-width:0}
+  .sl{flex:none;width:400px;position:sticky;top:0}
+  .sl .stage{position:relative;aspect-ratio:1/1;border:1.5px solid var(--deep);box-shadow:4px 4px 0 var(--deep);
+             background:var(--deep) radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px) 0 0/4px 4px;overflow:hidden}
+  .sl .stage > *{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}
+  .sl .stage > .on{display:block}
+  .sl .stage video{background:#000}
+  .sl .arr{position:absolute;top:calc(50% - 30px);width:34px;height:44px;border:1.5px solid var(--deep);background:var(--paper);color:var(--deep);
+           font-family:var(--retro);font-size:13px;cursor:pointer;box-shadow:2px 2px 0 var(--deep);z-index:2}
+  .sl .arr:active{transform:translate(2px,2px);box-shadow:none}
+  .sl .prev{left:-12px} .sl .next{right:-12px}
+  .sl .cnt{margin-top:10px;text-align:center;font-size:12px}
+  .sl .vtag{margin-left:8px;padding:1px 5px;border:1px solid var(--deep);background:var(--accent);font-size:10px}
+  .bigbtn{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:16px;padding:12px;text-decoration:none;
+          background:var(--accent);color:var(--deep);font-size:17px;font-weight:700;letter-spacing:.06em;
+          border:2px solid var(--deep);box-shadow:4px 4px 0 var(--deep)}
+  .bigbtn small{font-size:11px;font-weight:400;letter-spacing:0;opacity:.75}
+  .bigbtn:hover{background:#ffe680}
+  .bigbtn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--deep)}
+
   /* 작업표시줄 */
   .task{position:absolute;left:0;right:0;bottom:0;height:40px;z-index:45;display:flex;align-items:center;gap:8px;padding:0 8px;background:var(--paper);border-top:2px solid var(--deep)}
   .task .start{display:flex;align-items:center;gap:6px;font-family:var(--pixel);font-size:13px;padding:5px 12px;border:1.5px solid var(--deep);box-shadow:2px 2px 0 var(--deep);background:var(--paper);color:var(--deep);cursor:pointer}
@@ -160,14 +244,23 @@
   .task .tray{display:flex;gap:10px;align-items:center;padding:4px 10px;border:1.5px solid var(--deep);font-size:12px}
 
   @media (max-width:760px){
-    header{padding:18px} header nav{flex-direction:column;align-items:flex-end;gap:8px;font-size:10px} .who b{font-size:26px}
+    header{padding:18px} header nav{flex-direction:column;align-items:flex-end;gap:8px;font-size:10px} .who b{font-size:26px} .who .intro{font-size:10px;line-height:1.65;margin-top:10px;max-width:62vw}
     .foot{padding:16px 18px} .foot .air{display:none}
     #credits{right:12px;bottom:52px;width:calc(100% - 24px)}
     .dico{width:84px}
-    .w{left:3%!important;width:94%!important;top:56px!important;max-height:calc(100% - 110px)}
+    .w{left:3%!important;width:94%!important;top:236px!important;max-height:calc(100% - 290px)}
     #os .bigname{display:none}
     .setup .side{display:none}
     .task .open{display:none}
+    .about{flex-direction:column;align-items:center;gap:14px}
+    .kid{position:static;width:170px}
+    .fi.logo{width:30%}
+    .fi.logo img{height:46px;max-width:100%}
+    .w.alert,.w.buddy{top:120px!important}
+    .w.alert{left:8%!important;width:84%!important}
+    .pcols{flex-direction:column;gap:16px}
+    .sl{width:100%;position:static;padding:0 6px}
+    .sl .prev{left:-4px} .sl .next{right:-4px}
   }
 </style>
 </head>
@@ -176,7 +269,8 @@
 <div class="grain"></div>
 
 <header>
-  <div class="who"><b>Bopil Choi</b><span class="mono">TV Producer — SBS</span></div>
+  <div class="who"><b>Bopil Choi</b><span class="mono">TV Producer — SBS</span>
+    <p class="intro">30대 후반입니다.<br>컴퓨터공학 전공했습니다.<br>지금은 예능 프로그램 만듭니다.<br>12년 일했는데 조금 심심해 졌습니다.<br>그래서 뭐라도 해보려고 만들었습니다.<br>최대한 자주 업데이트 할테니 종종 들여다봐주세요.<br>AI 미쳤습니다.</p></div>
   <nav class="mono" id="nav"></nav>
 </header>
 <div id="tip" class="mono"></div>
@@ -185,6 +279,9 @@
 <div id="frameUI"></div>
 
 <div id="os">
+  <svg width="0" height="0" style="position:absolute"><filter id="duo" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer><feFuncR type="table" tableValues=".106 .212 .937"/><feFuncG type="table" tableValues=".153 .318 .922"/><feFuncB type="table" tableValues=".4 .831 .886"/></feComponentTransfer></filter></svg>
   <svg class="sky" id="sky"></svg>
   <div id="osDesk" style="position:absolute;inset:0 0 40px 0"></div>
   <div class="task"><div class="start" id="osExit"><i></i>Back to desk</div><div class="open" id="osTasks"></div><div class="tray"><span id="osCredits" style="cursor:pointer">©</span><span id="osSound" style="cursor:pointer">♪</span><span id="osClock"></span></div></div>
@@ -204,33 +301,77 @@ const P = { bg:"#3651d4", shadow:"#3a52c9", light:"#efebe2", line:"#1b2766", bea
 
 // 일기장 (맨 위가 가장 최근)
 const DIARY = [
-  { date:"2026.11.30", text:"홈페이지를 만들어보고 있다..." },
+  { title:"<월간 일기>", date:"2026년 12월",
+    text:"-올해 가장 바쁠 것 같은 달이 찾아왔다\n촬영 5개, 방송 5개, 연예대상 그리고 건강검진 같은 연말 이벤트 등\n그래도 12월은 늘 설렌다" },
 ];
 
-// 액자 사진 (가족 사진으로 바꾸세요: img 폴더에 넣고 경로 적기)
+// 액자 (draw:"family" = 직접 그린 산책 그림 / 사진으로 바꾸려면 src:"img/사진.jpg")
 const FAMILY = [
-  { src:"img/who.jpg", caption:"1990년 가을, 서산" },
+  { draw:"family", caption:"My Family ♥" },
 ];
+// About me 창 옆 어린 시절 사진
+const ABOUT_PHOTO = "img/who.jpg";
 
 // 외부 3D 모델 + 라이선스
 const MODELS = { chair:"models/chair.glb", frame:"models/frame.glb", desk:"models/desk.glb", keyboard:"models/keyboard.glb", mouse:"models/mouse.glb", mug:"models/mug.glb", notebook:"models/notebook.glb", lamp:"", plant:"models/plant.glb" };
 const MODEL_ROT = { chair: Math.PI };
 const CREDITS = [
   `<a href="https://poly.pizza/m/bOuqwqoXiy2" target="_blank" rel="noopener">Chair</a> by <a href="https://poly.pizza/u/CMHT%20Oculus" target="_blank" rel="noopener">CMHT Oculus</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
+  `<a href="https://poly.pizza/m/89xZIizrRZ0" target="_blank" rel="noopener">Blank Picture Frame</a> by <a href="https://poly.pizza/u/Jarlan%20Perez" target="_blank" rel="noopener">Jarlan Perez</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
+  `<a href="https://poly.pizza/m/V86Go2rlnq" target="_blank" rel="noopener">Desk</a> by <a href="https://poly.pizza/u/Quaternius" target="_blank" rel="noopener">Quaternius</a> [<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>] via Poly Pizza`,
+  `<a href="https://poly.pizza/m/aPwr5p1dluw" target="_blank" rel="noopener">Keyboard</a> by <a href="https://poly.pizza/u/Poly%20by%20Google" target="_blank" rel="noopener">Poly by Google</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
+  `<a href="https://poly.pizza/m/6ikB7PIRVyd" target="_blank" rel="noopener">Computer mouse</a> by <a href="https://poly.pizza/u/Poly%20by%20Google" target="_blank" rel="noopener">Poly by Google</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
+  `<a href="https://poly.pizza/m/eYH-QqBybgU" target="_blank" rel="noopener">Coffee Mug</a> by <a href="https://poly.pizza/u/Michael%20Fuchs" target="_blank" rel="noopener">Michael Fuchs</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
+  `<a href="https://poly.pizza/m/9Ptsg_xZt6B" target="_blank" rel="noopener">Notebook</a> by <a href="https://poly.pizza/u/jeremy" target="_blank" rel="noopener">jeremy</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
+  `<a href="https://poly.pizza/m/Kgt363WkKd" target="_blank" rel="noopener">Flower Pot</a> by <a href="https://poly.pizza/u/Zsky" target="_blank" rel="noopener">Zsky</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
   `Built with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>`,
+  `Design inspired by <a href="https://jonatanrobin.com" target="_blank" rel="noopener">Jonatan Robin</a>'s portfolio — made with respect, not copied.`,
 ];
 
 // 모니터 속 프로그램들
+// TV Show 창: 후기(notes) + 사진/영상 슬라이드(media). 영상은 { video:"경로.mp4", poster:"썸네일.jpg" }
 const TV = [
-  { file:"런닝맨.exe",            title:"런닝맨",            years:"2020 — 2022", role:"Director", poster:"", link:"" },
-  { file:"수학없는 수학여행.exe", title:"수학없는 수학여행", years:"2023",        role:"Director", poster:"", link:"" },
-  { file:"틈만나면.exe",          title:"틈만나면,",          years:"2024 — 현재", role:"Director", poster:"", link:"" },
+  { file:"런닝맨.exe", title:"런닝맨", logo:"img/logo_runningman.png", period:"2020년 3월 ~ 2022년 8월", episodes:"총 124회 (494회 - 617회)",
+    notes:["어린 나이에 너무 좋은 기회를 얻음",
+           "코로나의 시작과 끝을 책임짐. 2년 반 동안 경기도 밖으로 못 가봄. 그 외에도 정말 다사다난했던 2년 반. 인생을 많이 배웠다",
+           "솔직히 무슨 판을 깔아도 너무 잘 살리는 멤버들 덕에 촬영장에서 맨날 웃다가 옴",
+           "오래했다는 생각, 그리고 머리가 좀 커져서 건방진 생각이 들어 그만뒀지만 지금 돌이켜보면 사실 몇 년 더해도 괜찮았을 거 같음",
+           "지금도 그래도 대부분 챙겨보는 중",
+           "유튜브 덕에 프로그램도 나도 덕을 많이 봄. 고마워요 디지털팀❤️"],
+    media:[1,2,3,4,5].map(i => `img/rm/${i}.jpg`) },
+  { file:"수학없는 수학여행.exe", title:"수학없는 수학여행", logo:"img/logo_suhak.png", period:"2023년 초", episodes:"총 10회",
+    notes:["2023년 초 방영된 10부작 여행 버라이어티",
+           "일단 코로나 때문에 못 해본 해외촬영의 한을 풀고 싶었음",
+           "제작비 안에서는 일본만 가능했음",
+           "젊은 버라이어티를 만들겠다는 혼자만의 다짐이 있었음",
+           "평소 좋아하던 아티스트 동생들이랑 이용진, 양세찬이라는 두 내 최애 개그맨이 함께 해서 더할 나위 없이 좋았음",
+           "촬영 분위기 대박임. 남자 여섯이서 너무 친해져서 뭐 하나 버릴 씬 없을 정도로 밀도 높았고 서로 너무 정들어서 한국 돌아와서 며칠간 앓이를 함",
+           "제작진 분위기도 좋고 다 좋았는데 돌아보면 조금 더 새로운 형식으로 구성을 하고 편집도 새롭게 했었어야 했는데 너무 전에 하던 방식 그대로 해버린게 아쉬움",
+           "조금 더 풀어놓고 날 것의 장면들을 많이 연출하지 못한 점과 아예 이들을 관찰하는 시선에서 찍었으면 어땠을까 싶음. 그정도로 케미는 너무 좋았기에",
+           "요새는 뭐 전처럼 연락 주고 받진 않지만 마음 속으로 서로서로 응원하고 있음",
+           "약간 아픈 손가락 같은 프로그램임. 하지만 애정도도 매우 큰",
+           "훗날 역사가 재평가할것...."],
+    media:["img/suhak/1.jpg", "img/suhak/2.jpg", "img/suhak/3.jpg", { video:"img/suhak/video.mp4", poster:"img/suhak/video_poster.jpg" },
+           "img/suhak/4.jpg", "img/suhak/5.jpg", "img/suhak/6.jpg", "img/suhak/7.jpg", "img/suhak/8.jpg"] },
+  { file:"틈만나면.exe", title:"틈만나면,", logo:"img/logo_teum.png", period:"2024 ~ 현재", episodes:"",
+    notes:["현재 진행형 프로그램",
+           "내 평생의 은인인 유느님 덕에 가능했던 프로그램",
+           "연석이 형도 진짜 어딜가서도 칭송하고 다니는 진짜 사람 냄새 나는 좋은 사람",
+           "항상 출연자 많은 프로그램 하다가 정말 안 예민한 두 사람과 함께 하니 신경쓸 일이 확 줄어든 느낌",
+           "촬영 자체도 이러면 안 되는데 그냥 친한 형들이랑 반나절 놀러나오는 기분",
+           "예능 PD로서 만나기 쉽지 않은 출연자랑도 하루 촬영하는게 내 커리어에도 큰 경험",
+           "틈 시간 신청하면 실제로 인터뷰하고 찾아가는데 조금 더 많이 신청하셨으면 좋겠다"],
+    button:{ label:"틈 시간 신청", link:"https://form.naver.com/response/Rbk8qUrwRMXKwsUrAQ7cSA" },
+    media:[1,2,3,4,5].map(i => `img/teum/${i}.jpg`) },
 ];
 const SOFT = [
-  { file:"자막 조연출.exe", title:"자막 조연출", en:"Jamak AD", type:"Windows · .zip",
+  { file:"자막 조연출.exe", title:"자막 조연출", en:"Jamak AD", type:"Windows 10 / 11 · .zip",
+    badge:"For Windows only — not available on Mac or mobile.",
     features:["영상을 보며 자막을 텍스트파일로 쓸 때 도와주는 프로그램","단축키 하나로 폰트 지정","음성 인식으로 대사 불러오기","AI에게 자막 요청 · 수정","누구나 사용 가능합니다"],
     download:"https://github.com/bopilpd/bopilpd.github.io/releases/latest/download/jamak-joyeonchul.zip" },
-  { file:"본방 계산기.html", title:"본방 계산기", en:"Bonbang Calculator", type:"HTML",
+  { file:"본방 계산기.html", title:"본방 계산기", en:"Bonbang Calculator", type:"HTML · PC & Mobile (iPhone / Android)",
+    badge:"Works on PC and mobile — no install needed.", run:"bonbang-calculator.html",
+    tip:"iPhone에서는 [바로 실행] → 공유 버튼 → '홈 화면에 추가'하면 앱처럼 쓸 수 있어요.",
     features:["프로그램 총 듀레이션을 쉽게 계산","간단한 html 프로그램","매우 사용이 간편합니다","누구나 사용 가능합니다"],
     download:"bonbang-calculator.html" },
 ];
@@ -238,11 +379,11 @@ const INVEST = { date:"2026.11.30", weather:"img/stormy 42.gif", sectors:"반도
                  mind:"조금만 반등하면 반도체 털고 만다.", last:"그러니깐 한번만 살려주세요." };
 const FAVORITES = [];   // 예: { name:"햄버거", icon:"star", link:"" }
 const CONTACT = [
-  { name:"E-Mail",    icon:"mail",  link:"mailto:" + EMAIL },
-  { name:"LinkedIn",  icon:"inbox", link:"" },
-  { name:"Instagram", icon:"cam",   link:"https://www.instagram.com/choibopil/" },
-  { name:"싸이월드",  icon:"home",  link:"", error:"미니홈피에 접속할 수 없습니다.\n도토리가 부족합니다." },
-  { name:"버디버디",  icon:"chat",  link:"", error:"버디버디 서버에 연결할 수 없습니다.\n잠시 후 다시 시도하십시오." },
+  { name:"E-Mail",    icon:"mail",  email:EMAIL },
+  { name:"LinkedIn",  icon:"linkedin", link:"https://www.linkedin.com/in/bopil-choi-127145229" },
+  { name:"Instagram", icon:"insta", link:"https://instagram.com/choibopil" },
+  { name:"싸이월드",  icon:"cyworld", alert:"일촌이 아닙니다." },
+  { name:"버디버디",  icon:"buddy", buddy:true },
 ];
 /* ============================================================ */
 
@@ -301,8 +442,8 @@ function tex(w, h, draw){ const c = document.createElement("canvas"); c.width = 
   FONT_READY.then(() => { const x = c.getContext("2d"); x.clearRect(0, 0, w, h); draw(x, w, h); t.needsUpdate = true; }); return t; }
 
 const objects = {};
-let monitor = null, lampParts = null, frameParts = null, diaryParts = null;          // 클릭 가능한 것들
-function clickable(id, g, extra = {}){ g.userData = { id, baseY:g.position.y, baseZ:g.position.z, ...extra }; objects[id] = g; }
+let monitor = null, screenMat = null, lampParts = null, frameParts = null, diaryParts = null;          // 클릭 가능한 것들
+function clickable(id, g, extra = {}){ g.userData = { id, baseX:g.position.x, baseY:g.position.y, baseZ:g.position.z, ...extra }; objects[id] = g; }
 
 /* ── 바닥 ── */
 const ground = mesh(new THREE.CircleGeometry(11, 96), MAT, 0); ground.rotation.x = -Math.PI/2; scene.add(ground);
@@ -344,18 +485,20 @@ const Y = TOP;
   B(g, 1.75, 1.42, .28, 0, .86, .18);                         // 베젤
   B(g, 1.35, 1.12, 1.0, 0, .86, -.42);                        // 뒤통수
   B(g, .95, .78, .5, 0, .86, -1.1);
-  const scr = tex(640, 500, (c, w, h) => {
+  const scr = tex(640, 500, (c, w, h) => {             // 바탕화면: 아이콘만 살짝
     c.fillStyle = P.bg; c.fillRect(0, 0, w, h);
-    c.fillStyle = "#e9ecfb";
-    for (let i = 0; i < 4; i++) { c.fillRect(30, 30 + i*80, 46, 40); c.fillRect(28, 76 + i*80, 50, 8); }
-    c.font = "22px W98"; c.fillStyle = "#ffffff"; c.fillText("● NOW AIRING", 130, 70);
-    c.fillStyle = "#ffffff"; c.font = "bold 66px W98"; c.fillText("틈만나면,", 130, 170);
-    c.font = "24px W98"; c.fillStyle = "#cdd3f6"; c.fillText("SBS · 매주 화요일 밤 9시", 132, 215);
-    c.fillStyle = "#c9cdd8"; c.fillRect(0, h - 40, w, 40); c.fillStyle = "#5d6bb0"; c.fillRect(8, h - 32, 90, 24);
+    c.fillStyle = "rgba(255,255,255,.07)"; for (let y = 0; y < h; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < w; x += 4) c.fillRect(x, y, 2, 2);
+    const u = 9; c.fillStyle = "rgba(239,235,226,.85)";
+    [[360, 70], [470, 250]].forEach(([x, y]) => [[2,0,6],[0,1,10],[1,2,9]].forEach(([o, r, n]) => c.fillRect(x + o*u, y + r*u, n*u, u)));
+    for (let i = 0; i < 6; i++) { const x = 34 + (i >= 4 ? 78 : 0), y = 26 + (i % 4) * 92;
+      c.fillStyle = "#1b2766"; c.fillRect(x + 4, y + 4, 46, 40);
+      c.fillStyle = "#efebe2"; c.fillRect(x, y, 46, 40); c.fillStyle = i === 0 ? "#9fb0f0" : "#3651d4"; c.fillRect(x + 8, y + 10, 30, i === 0 ? 4 : 18);
+      c.fillStyle = "rgba(239,235,226,.8)"; c.fillRect(x - 4, y + 50, 54, 7); }
+    c.fillStyle = "#c9cdd8"; c.fillRect(0, h - 40, w, 40); c.fillStyle = "#5d6bb0"; c.fillRect(8, h - 32, 90, 24); c.fillRect(w - 92, h - 32, 84, 24);
     c.strokeStyle = "rgba(255,255,255,.07)"; for (let y = 0; y < h; y += 4) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
   });
   const s = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.1), new THREE.MeshBasicMaterial({ map:scr, toneMapped:false }));
-  s.position.set(0, .88, .325); g.add(s);
+  s.position.set(0, .88, .325); g.add(s); screenMat = s.material;
   desk.add(g); clickable("pc", g); monitor = g;
 }
 // 키보드 · 마우스 (장식)
@@ -587,10 +730,24 @@ const SFX = {
     g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.32, t + .05); g.gain.linearRampToValueAtTime(.16, t + .34); g.gain.exponentialRampToValueAtTime(.001, t + .42);
     s.connect(lp).connect(g).connect(a.destination); s.start(t);
     tone(t + .38, 140, 55, .18, .55); tick_(t + .38, 900, .3, .05); },
-  lamp(){ if (!soundOn) return; const t = ac().currentTime; tick_(t, 2600, .6, .02); tick_(t + .02, 1200, .3, .03); },
+  lamp(){ if (!soundOn) return; const t = ac().currentTime; tick_(t, 2600, .6, .02); tick_(t + .02, 1200, .3, .03); tick_(t + .11, 3200, .25, .015); },
   boot(){ if (!soundOn) return; const t = ac().currentTime; [523, 659, 784, 1047].forEach((f, i) => tone(t + i * .12, f, f, .35, .12, "triangle")); },
   error(){ if (!soundOn) return; const t = ac().currentTime; tone(t, 220, 200, .25, .2, "square"); tone(t + .14, 180, 160, .3, .18, "square"); },
   open(){ if (!soundOn) return; tone(ac().currentTime, 880, 1320, .07, .08, "triangle"); },
+  // 브라운관 켜는 소리: 퉁 + 지지직 + 높은 웅~
+  crt(){ if (!soundOn) return; const a = ac(), t = a.currentTime;
+    tone(t, 70, 38, .3, .55); tick_(t, 300, .5, .06);
+    const s = noise(.5), hp = a.createBiquadFilter(), g = a.createGain(); hp.type = "highpass"; hp.frequency.value = 3000;
+    g.gain.setValueAtTime(.0001, t + .04); g.gain.linearRampToValueAtTime(.13, t + .1); g.gain.exponentialRampToValueAtTime(.001, t + .5);
+    s.connect(hp).connect(g).connect(a.destination); s.start(t + .04);
+    tone(t + .05, 7400, 7800, 1.1, .025); },
+  // 노트 펼치는 소리: 종이 스윽 + 툭
+  page(){ if (!soundOn) return; const a = ac(), t = a.currentTime;
+    [0, .13].forEach((d, i) => { const s = noise(.26), bp = a.createBiquadFilter(), g = a.createGain(); bp.type = "bandpass"; bp.Q.value = .8;
+      bp.frequency.setValueAtTime(3200, t + d); bp.frequency.exponentialRampToValueAtTime(1100, t + d + .24);
+      g.gain.setValueAtTime(.0001, t + d); g.gain.linearRampToValueAtTime(i ? .2 : .3, t + d + .05); g.gain.exponentialRampToValueAtTime(.001, t + d + .26);
+      s.connect(bp).connect(g).connect(a.destination); s.start(t + d); });
+    tone(t + .3, 130, 70, .12, .3); tick_(t + .3, 700, .2, .05); },
 };
 
 /* ══════════ 카메라 ══════════ */
@@ -615,32 +772,163 @@ function act(id){
   if (o.userData.drawer) { o.userData.open = !o.userData.open; SFX.drawer(o.userData.open); return; }
   if (id === "keyboard") { SFX.type(); anim.keyboard = performance.now(); return; }
   if (id === "mouse")    { SFX.click(); anim.mouse = performance.now(); return; }
-  if (id === "lamp")     { SFX.lamp(); if (lampParts) { const on = lampParts.on = !lampParts.on; lampParts.beam.visible = lampParts.pool.visible = on; lampParts.bulb.material.color.set(on ? P.glow : P.light); } return; }
+  if (id === "lamp")     { SFX.lamp(); anim.lamp = performance.now(); if (lampParts) lampParts.on = !lampParts.on; return; }
   if (id === "frame")    { openFrame(); return; }
   if (id === "diary")    { openDiary(); return; }
-  if (id === "pc")       { openOS(); return; }
+  if (id === "pc")       { SFX.crt(); anim.screen = performance.now(); setTimeout(() => openOS(null, true), 380); return; }
 }
 
-/* ── 액자: 사진 바꾸기 + 줌 ── */
+/* ── 액자: 그림/사진 + 줌 ── */
+// 액자 그림: 나 + 와이프 + 딸 + 시바견 맥주, 뒷모습으로 산책 (캔버스에 직접 그림)
+function drawFamily(c, W, H){
+  const BLUE = "#3651d4", DEEP = "#1b2766", IVORY = "#efebe2", PAPER = "#f6f3ec", LB = "#9fb0f0", MID = "#6f86e6",
+        SUN = "#ffd84a", SHIBA = "#e9a23b", SHIBA_D = "#c47f22";
+  const s = W / 690;                     // 690 x 1000 기준으로 그림
+  c.save(); c.scale(s, s); W = 690; H = 1000;
+  c.lineJoin = c.lineCap = "round";
+  const ol = (w = 6) => { c.lineWidth = w; c.strokeStyle = DEEP; c.stroke(); };
+  const fill = (col, w = 6) => { c.fillStyle = col; c.fill(); if (w) ol(w); };
+  const ell = (x, y, rx, ry, rot = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); };
+  const rr = (x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+  const poly = (pts, close = true) => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); if (close) c.closePath(); };
+
+  /* 하늘 */
+  c.fillStyle = BLUE; c.fillRect(0, 0, W, H);
+  // 햇살 줄
+  c.save(); c.globalAlpha = .13; c.fillStyle = PAPER;
+  for (let i = 0; i < 12; i++) { const a = -Math.PI + i * Math.PI / 11; c.beginPath(); c.moveTo(345, 560);
+    c.lineTo(345 + Math.cos(a - .05) * 900, 560 + Math.sin(a - .05) * 900); c.lineTo(345 + Math.cos(a + .05) * 900, 560 + Math.sin(a + .05) * 900); c.closePath(); c.fill(); }
+  c.restore();
+  // 해
+  ell(345, 545, 92, 92); fill(SUN, 6);
+  // 구름 (픽셀)
+  const cloud = (x, y, u) => { c.fillStyle = PAPER; [[2,0,6],[0,1,10],[1,2,9]].forEach(([o, r, n]) => c.fillRect(x + o*u, y + r*u, n*u, u)); };
+  cloud(40, 120, 18); cloud(430, 210, 15); cloud(250, 60, 11);
+
+  /* 땅 */
+  c.beginPath(); c.moveTo(0, 560); c.lineTo(W, 560); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); fill(IVORY, 0);
+  c.beginPath(); c.moveTo(0, 560); c.lineTo(W, 560); ol(6);
+  // 언덕
+  c.beginPath(); c.moveTo(-10, 600); c.quadraticCurveTo(120, 520, 260, 568); c.lineTo(-10, 568); fill(LB, 0);
+  c.beginPath(); c.moveTo(-10, 600); c.quadraticCurveTo(120, 520, 260, 566); ol(5);
+  c.beginPath(); c.moveTo(700, 610); c.quadraticCurveTo(560, 515, 420, 566); c.lineTo(700, 566); fill(LB, 0);
+  c.beginPath(); c.moveTo(700, 610); c.quadraticCurveTo(560, 515, 420, 566); ol(5);
+  // 산책길
+  poly([[318, 562], [372, 562], [640, H + 10], [50, H + 10]]); fill(PAPER, 0);
+  c.beginPath(); c.moveTo(318, 562); c.lineTo(50, H + 10); c.moveTo(372, 562); c.lineTo(640, H + 10); ol(5);
+  // 길 위 점선
+  c.save(); c.setLineDash([22, 26]); c.lineWidth = 4; c.strokeStyle = LB; c.beginPath(); c.moveTo(345, 575); c.lineTo(345, H); c.stroke(); c.restore();
+  // 나무
+  const tree = (x, y, k) => {
+    rr(x - 9*k, y - 10*k, 18*k, 70*k, 6*k); fill(DEEP, 0);
+    ell(x, y - 55*k, 62*k, 62*k); fill(MID, 6*k);
+    ell(x - 42*k, y - 20*k, 40*k, 36*k); fill(MID, 6*k);
+    ell(x + 44*k, y - 22*k, 38*k, 34*k); fill(MID, 6*k);
+    c.save(); c.globalAlpha = .35; ell(x - 18*k, y - 78*k, 22*k, 14*k, -.5); c.fillStyle = PAPER; c.fill(); c.restore();
+  };
+  tree(80, 640, .9); tree(615, 660, 1.05); tree(210, 585, .45); tree(500, 590, .5);
+  // 풀
+  c.strokeStyle = DEEP; c.lineWidth = 4;
+  [[30, 760], [120, 900], [600, 800], [660, 920], [560, 960]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x - 8, y - 16); c.moveTo(x + 6, y); c.lineTo(x + 6, y - 20); c.moveTo(x + 12, y); c.lineTo(x + 20, y - 15); c.stroke(); });
+
+  /* 그림자 */
+  c.fillStyle = "rgba(54,81,212,.28)";
+  [[195, 975, 80], [330, 968, 46], [450, 975, 74], [88, 972, 58]].forEach(([x, y, r]) => { ell(x, y, r, r * .2); c.fill(); });
+
+  /* 사람 공통: 뒷모습 */
+  const legs = (x, top, len, gap, w, col, step) => {
+    [[-1, step], [1, -step]].forEach(([sd, st]) => { rr(x + sd * gap - w/2, top, w, len + st, w/2); fill(col, 6);
+      ell(x + sd * gap, top + len + st, w * .62, w * .36); fill(DEEP, 0); });
+  };
+  const arm = (x1, y1, x2, y2, w, col) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineWidth = w + 12; c.strokeStyle = DEEP; c.stroke(); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
+  const hand = (x, y, r) => { ell(x, y, r, r); fill(PAPER, 5); };
+
+  /* 아빠 (왼쪽, 키 큼, 짧은 머리) */
+  { const x = 195;
+    legs(x, 745, 205, 26, 40, DEEP, 6);
+    arm(x - 52, 610, x - 78, 735, 30, BLUE);                     // 왼팔 → 목줄
+    arm(x + 52, 610, x + 74, 780, 30, BLUE);                     // 오른팔 → 딸 손
+    rr(x - 70, 585, 140, 185, 46); fill(BLUE, 6);               // 몸통 (셔츠)
+    c.beginPath(); c.moveTo(x, 600); c.lineTo(x, 760); c.lineWidth = 4; c.strokeStyle = "rgba(27,39,102,.35)"; c.stroke();
+    rr(x - 70, 735, 140, 30, 10); fill(DEEP, 0);                // 벨트 라인
+    rr(x - 17, 548, 34, 44, 12); fill(PAPER, 6);                // 목
+    ell(x - 52, 520, 10, 15); fill(PAPER, 5); ell(x + 52, 520, 10, 15); fill(PAPER, 5);   // 귀
+    ell(x, 510, 52, 58); fill(DEEP, 6);                          // 뒤통수 (머리카락)
+    c.save(); c.globalAlpha = .3; ell(x - 14, 486, 16, 20, -.4); c.fillStyle = LB; c.fill(); c.restore();
+    c.beginPath(); c.moveTo(x - 30, 556); c.quadraticCurveTo(x, 545, x + 30, 556); c.lineWidth = 5; c.strokeStyle = DEEP; c.stroke();
+    hand(x - 78, 740, 15);
+  }
+  /* 엄마 (오른쪽, 긴 머리) */
+  { const x = 450;
+    legs(x, 770, 182, 22, 34, DEEP, -6);
+    arm(x - 46, 630, x - 58, 786, 26, PAPER);                    // 왼팔 → 딸 손
+    arm(x + 46, 630, x + 66, 760, 26, PAPER);
+    c.beginPath(); c.moveTo(x - 58, 615); c.quadraticCurveTo(x - 62, 700, x - 82, 800); c.lineTo(x + 82, 800); c.quadraticCurveTo(x + 62, 700, x + 58, 615);
+    c.quadraticCurveTo(x, 595, x - 58, 615); fill(PAPER, 6);    // 원피스
+    c.beginPath(); c.moveTo(x - 66, 740); c.lineTo(x + 66, 740); c.lineWidth = 4; c.strokeStyle = LB; c.stroke();
+    rr(x - 14, 575, 28, 40, 10); fill(PAPER, 6);
+    c.beginPath(); c.moveTo(x - 50, 540); c.quadraticCurveTo(x - 62, 640, x - 40, 672); c.lineTo(x + 40, 672); c.quadraticCurveTo(x + 62, 640, x + 50, 540); fill(DEEP, 6);  // 긴 머리
+    ell(x, 535, 50, 56); fill(DEEP, 6);
+    c.save(); c.globalAlpha = .3; ell(x - 16, 512, 16, 22, -.4); c.fillStyle = LB; c.fill(); c.restore();   // 머리 윤기
+    hand(x + 66, 765, 13);
+  }
+  /* 딸 (가운데, 양갈래) */
+  { const x = 330;
+    legs(x, 900, 58, 13, 22, PAPER, 4);
+    c.beginPath(); c.moveTo(x - 28, 838); c.lineTo(x - 50, 912); c.lineTo(x + 50, 912); c.lineTo(x + 28, 838); c.quadraticCurveTo(x, 826, x - 28, 838); fill(LB, 6);   // 원피스
+    arm(x - 24, 848, x - 60, 784, 16, LB);                     // → 아빠 손
+    arm(x + 24, 848, x + 62, 790, 16, LB);                     // → 엄마 손
+    ell(x, 800, 38, 40); fill(DEEP, 6);                          // 뒤통수
+    ell(x - 42, 810, 12, 21, .45); fill(DEEP, 5); ell(x + 42, 810, 12, 21, -.45); fill(DEEP, 5);   // 양갈래
+    ell(x - 32, 792, 7, 7); fill(SUN, 4); ell(x + 32, 792, 7, 7); fill(SUN, 4);   // 머리끈
+  }
+  hand(269, 782, 15); hand(392, 788, 14);   // 잡은 손
+
+  /* 시바견 맥주 (왼쪽, 뒷모습 + 말린 꼬리) */
+  { const x = 92, y = 905;
+    c.beginPath(); c.moveTo(117, 742); c.quadraticCurveTo(66, 790, x + 4, y - 96); c.lineWidth = 4; c.strokeStyle = DEEP; c.stroke();   // 목줄
+    rr(x - 40, y - 4, 24, 62, 10); fill(SHIBA, 5); rr(x + 16, y - 4, 24, 62, 10); fill(SHIBA, 5);   // 뒷다리
+    ell(x - 28, y + 58, 15, 9); fill(PAPER, 4); ell(x + 28, y + 58, 15, 9); fill(PAPER, 4);
+    c.beginPath(); c.moveTo(x - 30, y - 88); c.quadraticCurveTo(x - 62, y - 30, x - 52, y + 10); c.quadraticCurveTo(x, y + 30, x + 52, y + 10);
+    c.quadraticCurveTo(x + 62, y - 30, x + 30, y - 88); c.closePath(); fill(SHIBA, 6);   // 몸 (뒤에서 본 배·엉덩이)
+    ell(x, y + 6, 26, 18); fill(PAPER, 0);                       // 엉덩이 흰 털
+    ell(x + 2, y - 104, 38, 32); fill(SHIBA, 6);                 // 머리
+    poly([[x - 26, y - 118], [x - 30, y - 156], [x - 4, y - 132]]); fill(SHIBA, 5);   // 귀
+    poly([[x + 10, y - 132], [x + 34, y - 156], [x + 30, y - 118]]); fill(SHIBA, 5);
+    c.save(); c.globalAlpha = .9; poly([[x - 23, y - 122], [x - 25, y - 146], [x - 10, y - 130]]); c.fillStyle = PAPER; c.fill();
+    poly([[x + 16, y - 130], [x + 29, y - 146], [x + 26, y - 122]]); c.fill(); c.restore();
+    rr(x - 30, y - 82, 62, 11, 5); fill(BLUE, 4);                // 목걸이
+    // 말린 꼬리 (엉덩이 위, 도넛)
+    ell(x + 2, y - 42, 26, 22); fill(SHIBA, 6);
+    ell(x + 6, y - 44, 9, 7); fill(PAPER, 4);
+    c.beginPath(); c.arc(x + 2, y - 42, 19, Math.PI * 1.15, Math.PI * 1.85); c.lineWidth = 4; c.strokeStyle = SHIBA_D; c.stroke();
+  }
+  c.restore();
+}
+
 let pi = 0; const texLoader = new THREE.TextureLoader();
 function setPhoto(i){
   pi = (i + FAMILY.length) % FAMILY.length; const it = FAMILY[pi];
-  texLoader.load(it.src, t => { t.colorSpace = THREE.SRGBColorSpace;
-    // 사진 비율에 맞춰 잘라 넣기 (cover)
+  const apply = t => { t.colorSpace = THREE.SRGBColorSpace;
+    // 비율에 맞춰 잘라 넣기 (cover)
     const { photo, pw, ph } = frameParts;
     const ia = t.image.width / t.image.height, fa = pw / ph;
     t.repeat.set(ia > fa ? fa / ia : 1, ia > fa ? 1 : ia / fa); t.offset.set((1 - t.repeat.x) / 2, (1 - t.repeat.y) / 2);
-    photo.material.map = t; photo.material.needsUpdate = true; });
+    photo.material.map = t; photo.material.needsUpdate = true; };
+  if (it.draw === "family") { const cv = document.createElement("canvas"); cv.width = 1035; cv.height = 1500; drawFamily(cv.getContext("2d"), 1035, 1500);
+    const t = new THREE.CanvasTexture(cv); t.anisotropy = 8; apply(t); }
+  else texLoader.load(it.src, apply);
   const { capC, capT } = frameParts, c = capC.getContext("2d");
   const draw = () => { c.clearRect(0, 0, capC.width, capC.height); c.fillStyle = "#1b2766"; c.textAlign = "center"; c.textBaseline = "middle";
-    c.font = '56px W98'; c.save(); c.translate(capC.width/2, capC.height/2); c.fillText(it.caption || "", 0, 6); c.restore(); capT.needsUpdate = true; };
+    c.font = '46px W98'; c.save(); c.translate(capC.width/2, capC.height/2); c.fillText(it.caption || "", 0, 6); c.restore(); capT.needsUpdate = true; };
   draw(); FONT_READY.then(draw).catch(() => {});
 }
 function framePose(){
   const { f, FH, center, normal } = frameParts;
   const c = (center ? center.clone() : new THREE.Vector3(0, .6, 0)).add(new THREE.Vector3(0, -.06, 0)); f.localToWorld(c);
   const n = (normal ? normal.clone() : new THREE.Vector3(0, 0, 1)).transformDirection(f.matrixWorld);
-  const H = FH * 1.22, fit = (H / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.max(1, (H * .8) / camera.aspect);
+  const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+  const H = FH * 1.22, Wd = (frameParts.pw || .8) * 1.35, fit = Math.max((H / 2) / Math.tan(vfov / 2), (Wd / 2) / Math.tan(hfov / 2));
   return { pos:c.clone().add(n.multiplyScalar(fit)), look:c };
 }
 const frameUI = document.getElementById("frameUI");
@@ -660,24 +948,27 @@ function drawDiary(){
   for (let y = top; y < H - 40; y += lh) { c.beginPath(); c.moveTo(60, y); c.lineTo(half - 70, y); c.moveTo(half + 70, y); c.lineTo(W - 60, y); c.stroke(); }
   c.strokeStyle = "#f2a3a3"; c.lineWidth = 3; c.beginPath(); c.moveTo(170, 40); c.lineTo(170, H - 40); c.stroke();
   c.fillStyle = "#1b2766"; c.textBaseline = "alphabetic";
-  c.font = '120px "Nanum Pen Script", cursive'; c.fillText(it.date, 190, 180);
+  c.font = '120px "Nanum Pen Script", cursive'; c.fillText(it.title || it.date, 190, 180);
   c.font = '112px "Nanum Pen Script", cursive';
   // 글자 단위 줄바꿈: 왼쪽 페이지 → 오른쪽 페이지
   const cols = [[190, half - 90], [half + 110, W - 90]]; let col = 0, y = top + lh - 16, line = "";
   const put = () => { c.fillText(line, cols[col][0], y); line = ""; y += lh; if (y > H - 50) { col++; y = top + lh - 16; } };
-  for (const para of it.text.split("\n")) { for (const ch of para) { if (col > 1) break; const t = line + ch;
+  const body = (it.title ? it.date + "\n\n" : "") + it.text;
+  for (const para of body.split("\n")) { for (const ch of para) { if (col > 1) break; const t = line + ch;
       if (c.measureText(t).width > cols[col][1] - cols[col][0]) put(); line += ch; } if (col <= 1) put(); }
   c.font = '64px "Nanum Pen Script", cursive'; c.fillStyle = "#6d76a8"; c.fillText(`— ${DIARY.length - di} / ${DIARY.length}`, W - 330, H - 60);
   tL.needsUpdate = tR.needsUpdate = true;
 }
+let diaryPage = 0;
 function diaryPose(){
-  const { g, PW, PD } = diaryParts, c = new THREE.Vector3(0, .1, 0); g.localToWorld(c);
+  const { g, PW, PD } = diaryParts, narrow = camera.aspect < .9;   // 폰 세로: 한 페이지씩 (좌우로 밀어서 넘김)
+  const c = new THREE.Vector3(narrow ? (diaryPage ? 1 : -1) * PW / 2 : 0, .1, 0); g.localToWorld(c);
   const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-  const d = Math.max((PW * 2.25 / 2) / Math.tan(hfov / 2), (PD * 1.25 / 2) / Math.tan(vfov / 2));
+  const d = Math.max((PW * (narrow ? 1.1 : 2.25) / 2) / Math.tan(hfov / 2), (PD * 1.25 / 2) / Math.tan(vfov / 2));
   return { pos:c.clone().add(new THREE.Vector3(0, d, d * .12)), look:c };
 }
 function openDiary(){
-  mode = "diary"; SFX.tap(); tip.style.opacity = 0;
+  diaryPage = 0; mode = "diary"; SFX.page(); tip.style.opacity = 0;
   const p = diaryPose(); tgtPos = p.pos; tgtLook = p.look;
   document.body.classList.add("inframe"); drawViewUI(); setTimeout(() => frameUI.classList.add("on"), 700);
 }
@@ -717,6 +1008,10 @@ const ICON = {
   chat:  svg(`<path d="M4 6h24v15H14l-6 5v-5H4z" fill="${I}" stroke="${K}" stroke-width="1.5"/><circle cx="11" cy="13.5" r="1.5" fill="${K}"/><circle cx="16" cy="13.5" r="1.5" fill="${K}"/><circle cx="21" cy="13.5" r="1.5" fill="${K}"/>`),
   star:  svg(`<path d="M16 4l3.5 7.5 8 1-6 5.5 1.6 8L16 22l-7.1 4 1.6-8-6-5.5 8-1z" fill="${A}" stroke="${K}" stroke-width="1.5"/>`),
   warn:  svg(`<path d="M16 3l14 25H2z" fill="${A}" stroke="${K}" stroke-width="1.5"/><rect x="15" y="11" width="2.5" height="9" fill="${K}"/><rect x="15" y="22" width="2.5" height="2.5" fill="${K}"/>`),
+  linkedin: svg(`<rect x="3" y="3" width="26" height="26" rx="4" fill="#0a66c2" stroke="${K}" stroke-width="1.5"/><rect x="8" y="13" width="4" height="11" fill="#fff"/><rect x="8" y="7" width="4" height="4" fill="#fff"/><path d="M15 24V13h4v2c1-2 3-2.5 4.5-2.5 2.5 0 3.5 1.8 3.5 4.5v7h-4v-6c0-1.5-.5-2.3-1.8-2.3S19 16.5 19 18v6z" fill="#fff"/>`),
+  insta: svg(`<defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="3" y="3" width="26" height="26" rx="8" fill="url(#ig)" stroke="${K}" stroke-width="1.5"/><rect x="8.5" y="8.5" width="15" height="15" rx="4.5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="16" cy="16" r="3.6" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="21" cy="11" r="1.3" fill="#fff"/>`),
+  cyworld: svg(`<circle cx="16" cy="16" r="13" fill="#f37321" stroke="${K}" stroke-width="1.5"/><circle cx="16" cy="16" r="8" fill="#fff"/><path d="M11.5 12.5l2.5 1.6-2.5 1.6" fill="none" stroke="#f37321" stroke-width="1.6"/><rect x="18" y="12.5" width="2" height="3" fill="#f37321"/><path d="M12 18.5c2 2.5 6 2.5 8 0" fill="none" stroke="#f37321" stroke-width="1.6"/>`),
+  buddy: svg(`<path d="M17 6c3-3 9-4 12-2-2 1-3 2-4 4 2-.5 3.5 0 4.5 1-2 .5-4 2-5 3.5" fill="#fff" stroke="#5b8f9c" stroke-width="1.2"/><path d="M8 9h8l1 9c3 0 7 1 9 3s1 4-1 4H6c-2 0-3-2-2-4l3-3z" fill="#a8d63a" stroke="#3d6b12" stroke-width="1.5"/><path d="M5 25h21l-1 3H6z" fill="#e8b56a" stroke="#8a5a1c" stroke-width="1.2"/><path d="M10 12h5M10 15h5" stroke="#3d6b12" stroke-width="1.3"/><circle cx="9" cy="12" r="1" fill="#3d6b12"/>`),
   tree:  svg(`<rect x="14" y="20" width="4" height="9" fill="${K}"/><circle cx="16" cy="12" r="8" fill="${BL}" stroke="${K}" stroke-width="1.5"/><circle cx="9" cy="17" r="5" fill="${BL}" stroke="${K}" stroke-width="1.5"/><circle cx="23" cy="17" r="5" fill="${BL}" stroke="${K}" stroke-width="1.5"/>`),
 };
 
@@ -768,7 +1063,7 @@ function dragW(el, h){ let sx, sy, ox, oy;
     h.onpointermove = m => { el.style.left = Math.max(-el.offsetWidth + 80, Math.min(innerWidth - 80, ox + m.clientX - sx)) + "px"; el.style.top = Math.max(0, Math.min(innerHeight - 90, oy + m.clientY - sy)) + "px"; }; });
   h.addEventListener("pointerup", () => h.onpointermove = null); }
 
-const files = list => `<div class="files">${list.map(f => `<div class="fi" data-open="${f.open}">${ICON[f.icon]}<span>${f.name}</span></div>`).join("")}</div>`;
+const files = list => `<div class="files">${list.map(f => `<div class="fi${f.img ? " logo" : ""}" data-open="${f.open}">${f.img ? `<img src="${f.img}" alt="">` : ICON[f.icon]}<span>${f.name}</span></div>`).join("")}</div>`;
 const esc = s => String(s).replace(/[&<>]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]));
 
 const BIO = `<div class="bio"><h1>BOPIL CHOI</h1><div class="dek">The Man. The Myth. The Questionable Career Path.</div>
@@ -791,17 +1086,81 @@ const BIO = `<div class="bio"><h1>BOPIL CHOI</h1><div class="dek">The Man. The M
 <p>Nevertheless, what followed would become the stuff of legend. <i>Or, at the very least, the stuff of this website.</i></p>
 <p class="solo">And so begins the legend of Bopil Choi.</p></div>
 <div class="more"><p>Still curious? There's more to the legend…</p>
-<a class="xbtn go" href="https://namu.wiki/w/%EC%B5%9C%EB%B3%B4%ED%95%84" target="_blank" rel="noopener">${ICON.tree}Click here to read more →</a></div>`;
+<a class="namu" href="https://namu.wiki/w/%EC%B5%9C%EB%B3%B4%ED%95%84" target="_blank" rel="noopener">
+  <span class="ico">${ICON.tree}</span><span class="txt"><b>NAMU WIKI</b><small>Click here to read more ▶▶</small></span><span class="new">NEW!</span></a>
+<div class="bv">★ best viewed in 800×600 ★</div></div>`;
+const ABOUT = () => `<div class="about"><figure class="kid"><img src="${encodeURI(ABOUT_PHOTO)}" alt="">
+  <figcaption>fig.1 — Seosan, c. 1990</figcaption></figure><div class="txtcol">${BIO}</div></div>`;
 
-function errorBox(title, msg){
-  win("err" + Date.now(), { title, icon:"warn", w:340, html:`<div class="err">${ICON.warn}<div>${esc(msg).replace(/\n/g, "<br>")}</div></div><div class="btns" style="display:flex;justify-content:flex-end;margin-top:16px"><span class="xbtn" data-close>확인</span></div>` });
-  SFX.error();
+// 사진·영상 슬라이드
+const slider = list => `<div class="sl" data-i="0" data-n="${list.length}"><div class="stage">${list.map((m, i) => typeof m === "string"
+    ? `<img src="${m}" alt="" loading="lazy" class="${i ? "" : "on"}">`
+    : `<video src="${m.video}" poster="${m.poster || ""}" controls playsinline preload="none" class="${i ? "" : "on"}"></video>`).join("")}</div>
+  <button class="arr prev" aria-label="이전">◀</button><button class="arr next" aria-label="다음">▶</button>
+  <div class="cnt"><b>1</b> / ${list.length}${list.some(m => m.video) ? ` <span class="vtag">▶ 영상 포함</span>` : ""}</div></div>`;
+function initSlider(root){
+  root.querySelectorAll(".sl").forEach(sl => {
+    const items = [...sl.querySelectorAll(".stage > *")], n = items.length, cnt = sl.querySelector(".cnt b");
+    const go = d => { let i = (+sl.dataset.i + d + n) % n; items.forEach((el, k) => { el.classList.toggle("on", k === i); if (k !== i && el.tagName === "VIDEO") el.pause(); });
+      sl.dataset.i = i; cnt.textContent = i + 1; SFX.tap(); };
+    sl.querySelector(".prev").onclick = e => { e.stopPropagation(); go(-1); };
+    sl.querySelector(".next").onclick = e => { e.stopPropagation(); go(1); };
+    let sx = null;   // 폰: 사진을 옆으로 밀어서 넘기기
+    sl.querySelector(".stage").addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive:true });
+    sl.querySelector(".stage").addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); sx = null; });
+  });
+}
+function errorBox(title, msg, icon = "warn"){
+  const w_ = win("err" + Date.now(), { title, icon, w:340, cls:"alert", html:`<div class="err">${ICON[icon] || ICON.warn}<div>${esc(msg).replace(/\n/g, "<br>")}</div></div><div class="btns" style="display:flex;justify-content:flex-end;margin-top:16px"><span class="xbtn" data-close>확인</span></div>` });
+  SFX.error(); return w_;
+}
+// E-Mail: 주소 보여주고 복사
+function mailBox(addr){
+  const w_ = win("mail", { title:"E-Mail", icon:"mail", w:380, html:`<div class="mailbox"><p>메일은 여기로 보내주세요.</p>
+    <div class="copyrow"><input readonly value="${addr}" aria-label="이메일 주소"><span class="xbtn go" data-copy>복사</span></div><div class="ok"></div></div>`, status:"<span>Outlook Express</span><span></span>" });
+  const inp = w_.el.querySelector("input"), ok = w_.el.querySelector(".ok");
+  inp.onclick = () => inp.select();
+  w_.el.querySelector("[data-copy]").onclick = async () => { inp.select(); inp.setSelectionRange(0, 999);
+    try { await navigator.clipboard.writeText(addr); } catch { document.execCommand("copy"); }
+    SFX.tap(); ok.textContent = "✓ 복사되었습니다!"; };
+}
+// 버디버디 로그인 창
+const BUDDY_ART = `<svg viewBox="0 0 300 250" preserveAspectRatio="xMidYMid slice">
+  <defs><linearGradient id="bsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb5ec"/><stop offset="1" stop-color="#d8f0fb"/></linearGradient>
+  <linearGradient id="bhill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8dc4a"/><stop offset="1" stop-color="#5fa82a"/></linearGradient></defs>
+  <rect width="300" height="250" fill="url(#bsky)"/>
+  <g fill="#fff"><ellipse cx="60" cy="40" rx="30" ry="12"/><ellipse cx="80" cy="34" rx="20" ry="13"/><ellipse cx="225" cy="60" rx="26" ry="10"/><ellipse cx="245" cy="54" rx="16" ry="11"/><ellipse cx="265" cy="110" rx="22" ry="9"/></g>
+  <g fill="none" stroke-width="5" opacity=".55"><path d="M-20 200 Q 60 70 170 150" stroke="#ff6b6b"/><path d="M-20 207 Q 60 77 170 157" stroke="#ffd34d"/><path d="M-20 214 Q 60 84 170 164" stroke="#7bd96b"/><path d="M-20 221 Q 60 91 170 171" stroke="#6bb8ff"/></g>
+  <path d="M0 175 Q 90 140 180 165 T 300 150 V250 H0z" fill="url(#bhill)"/>
+  <path d="M120 250 Q 160 200 250 170" stroke="#f3f0d8" stroke-width="16" fill="none" opacity=".9"/>
+  <g><rect x="232" y="128" width="4" height="22" fill="#6b4a2a"/><circle cx="234" cy="124" r="13" fill="#6cbf3a"/><rect x="190" y="140" width="3" height="16" fill="#6b4a2a"/><circle cx="191.5" cy="136" r="10" fill="#6cbf3a"/></g>
+  <g>${[[20,215],[45,232],[70,205],[100,228],[260,215],[280,235],[238,238],[12,240]].map(([x,y]) => `<g transform="translate(${x} ${y})">${[0,45,90,135,180,225,270,315].map(a => `<ellipse rx="3.2" ry="8" transform="rotate(${a}) translate(0 -8)" fill="#fff"/>`).join("")}<circle r="4.5" fill="#ffcc2e"/></g>`).join("")}</g>
+  <g transform="translate(40 52)">
+    <path d="M58 22c10-14 30-18 42-10-7 3-11 7-13 13 7-2 13 0 17 4-8 1-15 6-19 11" fill="#fff" stroke="#77a9b8" stroke-width="2"/>
+    <path d="M14 26h34l4 34c12 1 27 4 34 11s4 15-4 15H8c-8 0-11-7-7-14l11-12z" fill="#b5e04a" stroke="#4a7d12" stroke-width="2.5"/>
+    <path d="M3 84h83l-3 9H6z" fill="#efc07a" stroke="#93611f" stroke-width="2"/>
+    <path d="M22 36h18M22 45h18M22 54h18" stroke="#4a7d12" stroke-width="2.5"/>
+  </g>
+  <text x="165" y="92" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="700" font-size="30" fill="#fff" stroke="#5aa5d6" stroke-width="1.2" font-style="italic">buddy</text>
+  <text x="140" y="126" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="38" fill="#fff" stroke="#5aa5d6" stroke-width="1.5" font-style="italic">BUDDY</text>
+  <text x="165" y="146" font-family="Arial,sans-serif" font-weight="700" font-size="11" fill="#3d6b9a">VERSION 7.0</text></svg>`;
+function buddyWin(){
+  const w_ = win("buddy", { title:"BUDDYBUDDY", icon:"buddy", w:320, cls:"buddy", html:`<div class="bb">
+    <div class="art">${BUDDY_ART}</div>
+    <form class="login" autocomplete="off">
+      <label>이용자 ID</label><input name="id" type="text" spellcheck="false">
+      <label>비밀번호</label><input name="pw" type="password">
+      <button type="submit" class="go">🔑 로그인</button>
+      <div class="chk"><label><input type="checkbox"> 친구 몰래 입장</label><label class="dis"><input type="checkbox" disabled> 자동 로그인</label><label><input type="checkbox"> 비밀번호 저장</label></div>
+    </form>
+    <div class="links"><span>▸ 아이디/비밀번호 찾기</span><span>▸ 무료가입</span></div></div>` });
+  w_.el.querySelector("form").onsubmit = e => { e.preventDefault(); SFX.click(); errorBox("BUDDYBUDDY", "여기까지만 하시죠...?", "buddy"); };
 }
 
 function OPEN(key){
   const [k, arg] = key.split(":");
-  if (k === "about")   return win("about", { title:"About_me.txt", icon:"doc", w:560, html:BIO, status:"<span>Ln 1, Col 1</span><span>UTF-8</span>" });
-  if (k === "tv")      return win("tv", { title:"Programs (TV Show)", icon:"folderTV", w:430, html:files(TV.map((t, i) => ({ name:t.file, icon:"exe", open:"prog:" + i }))), status:`<span>${TV.length}개 개체</span><span>C:\\Bopil\\TV</span>` });
+  if (k === "about")   return win("about", { title:"About_me.txt", icon:"doc", w:760, html:ABOUT(), status:"<span>Ln 1, Col 1</span><span>UTF-8</span>" });
+  if (k === "tv")      return win("tv", { title:"Programs (TV Show)", icon:"folderTV", w:520, html:files(TV.map((t, i) => ({ name:t.file, icon:"exe", img:t.logo, open:"prog:" + i }))), status:`<span>${TV.length}개 개체</span><span>C:\\Bopil\\TV</span>` });
   if (k === "soft")    return win("soft", { title:"Programs (Software)", icon:"folderSW", w:380, html:files(SOFT.map((s, i) => ({ name:s.file, icon:s.file.endsWith(".html") ? "web" : "disk", open:"setup:" + i }))), status:`<span>${SOFT.length}개 개체</span><span>C:\\Bopil\\Software</span>` });
   if (k === "fav")     return win("fav", { title:"Favorites", icon:"folderFav", w:380, html:FAVORITES.length ? files(FAVORITES.map((f, i) => ({ name:f.name, icon:f.icon || "star", open:"favlink:" + i }))) : `<div class="empty">이 폴더는 비어 있습니다.<br>곧 채워집니다.</div>`, status:`<span>${FAVORITES.length}개 개체</span><span></span>` });
   if (k === "contact") return win("contact", { title:"Contact", icon:"folderCt", w:470, html:files(CONTACT.map((c, i) => ({ name:c.name, icon:c.icon, open:"ct:" + i }))), status:`<span>${CONTACT.length}개 개체</span><span>${EMAIL}</span>` });
@@ -809,22 +1168,33 @@ function OPEN(key){
     html:`<div class="inv"><div class="date">${INVEST.date}</div><img src="${encodeURI(INVEST.weather)}" alt="">
       <ul><li><b>주요 투자 섹터:</b> ${INVEST.sectors}</li><li><b>지금 투자 마인드:</b> ${INVEST.mind}</li></ul><p class="last"><b>${INVEST.last}</b></p></div>`, status:"<span>⛈ Severe weather</span><span>Portfolio</span>" });
   if (k === "prog") { const t = TV[+arg], id = "prog" + arg;
-    const w_ = win(id, { title:t.file, icon:"exe", w:400, html:`<div class="load">${esc(t.file)} 실행 중...<div class="bar"></div></div>` });
+    const w_ = win(id, { title:t.file, icon:"exe", w:t.media?.length ? 900 : 480, html:`<div class="load">${esc(t.file)} 실행 중...<div class="bar"></div></div>` });
     const bar = w_.el.querySelector(".bar"); let n = 0;
     const iv = setInterval(() => { bar.insertAdjacentHTML("beforeend", "<i></i>"); if (++n > 18) { clearInterval(iv);
-      w_.el.querySelector(".wc").innerHTML = `<div class="prog"><span class="mono" style="opacity:.6">SBS · ${t.role}</span><h2>${esc(t.title)}</h2><div class="meta">${t.years}</div>
-        <div class="poster">${t.poster ? `<img src="${t.poster}" alt="">` : "POSTER"}</div>
-        ${t.link ? `<a class="xbtn go" href="${t.link}" target="_blank" rel="noopener">공식 페이지 →</a>` : `<span class="xbtn" data-close>닫기</span>`}</div>`; } }, 45);
+      w_.el.querySelector(".wc").innerHTML = `<div class="prog"><div class="logo"><img src="${t.logo}" alt="${esc(t.title)}"></div>
+        <div class="pcols"><div class="ptext">
+        <table class="spec"><tr><th>방송 기간</th><td>${esc(t.period)}</td></tr>${t.episodes ? `<tr><th>연출 회차</th><td>${esc(t.episodes)}</td></tr>` : ""}<tr><th>채널</th><td>SBS</td></tr></table>
+        ${t.notes.length ? `<div class="notes"><div class="h">— 연출 후기.txt</div><ul>${t.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>` : `<div class="empty">후기 작성 중...</div>`}
+        ${t.button ? `<a class="bigbtn" href="${t.button.link}" target="_blank" rel="noopener">▶ ${esc(t.button.label)}<small>신청하러 가기</small></a>` : ""}
+        </div>${t.media?.length ? slider(t.media) : ""}</div>
+        <div style="text-align:right;margin-top:14px"><span class="xbtn" data-close>닫기</span></div></div>`;
+      initSlider(w_.el); } }, 45);
     return; }
   if (k === "setup") { const s = SOFT[+arg];
     return win("setup" + arg, { title:`${s.title} 설치 마법사`, icon:s.file.endsWith(".html") ? "web" : "disk", w:520,
       html:`<div class="setup"><div class="side">${ICON[s.file.endsWith(".html") ? "web" : "disk"]}</div><div>
         <h3>${esc(s.title)} <span style="opacity:.6;font-size:13px">${esc(s.en)}</span></h3><div class="sub">${s.type}</div>
+        ${s.badge ? `<div class="badge">${esc(s.badge)}</div>` : ""}
         <ul>${s.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
-        <a class="xbtn go" href="${s.download}" ${s.download.startsWith("http") ? "" : "download"}>다운로드 ↓</a></div></div>`, status:"<span>Setup</span><span>v1.0</span>" }); }
+        <div class="dl">${s.run ? `<a class="xbtn go" href="${s.run}" target="_blank" rel="noopener">바로 실행 ▶</a>` : ""}
+        <a class="xbtn${s.run ? "" : " go"}" href="${s.download}" ${s.download.startsWith("http") ? "" : "download"}>다운로드 ↓</a></div>
+        ${s.tip ? `<p class="tip2">${esc(s.tip)}</p>` : ""}</div></div>`, status:"<span>Setup</span><span>v1.0</span>" }); }
   if (k === "ct") { const c = CONTACT[+arg];
-    if (c.link) { if (c.link.startsWith("mailto:")) location.href = c.link; else window.open(c.link, "_blank", "noopener"); return; }
-    return errorBox(c.name, c.error || `${c.name} 주소가 아직 등록되지 않았습니다.`); }
+    if (c.email) return mailBox(c.email);
+    if (c.buddy) return buddyWin();
+    if (c.alert) return errorBox(c.name, c.alert, c.icon);
+    if (c.link) { window.open(c.link, "_blank", "noopener"); return; }
+    return errorBox(c.name, `${c.name} 주소가 아직 등록되지 않았습니다.`); }
   if (k === "favlink") { const f = FAVORITES[+arg]; if (f.link) window.open(f.link, "_blank", "noopener"); }
 }
 osDesk.addEventListener("click", e => {
@@ -843,9 +1213,9 @@ function buildDesktop(){
   });
 }
 
-function openOS(first){
+function openOS(first, quiet){
   if (mode === "os") { if (first) OPEN(first); return; }
-  mode = "os"; SFX.click();
+  mode = "os"; if (!quiet) SFX.crt();
   const f = screenPose(); tgtPos = f.pos; tgtLook = f.look;
   document.body.classList.add("inos"); tip.style.opacity = 0;
   setTimeout(() => { drawSky(); buildDesktop(); os.classList.add("on"); requestAnimationFrame(() => os.classList.add("show")); SFX.boot();
@@ -878,14 +1248,20 @@ document.getElementById("osCredits").onclick = () => credits.classList.toggle("o
 document.getElementById("creditsX").onclick = () => credits.classList.remove("on");
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tip = document.getElementById("tip");
-function pick(x, y){
+function pick1(x, y){
   ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   const hit = ray.intersectObjects(Object.values(objects), true).find(h => h.object.isMesh);
   if (!hit) return null; let o = hit.object; while (o && !o.userData.id) o = o.parent; return o?.userData.id || null;
 }
+// 손가락 터치: 정확히 안 맞아도 주변 12px 안에 있으면 눌림
+const NEAR = [[0,0],[12,0],[-12,0],[0,12],[0,-12],[9,9],[-9,9],[9,-9],[-9,-9]];
+function pick(x, y, touch){
+  if (!touch) return pick1(x, y);
+  for (const [dx, dy] of NEAR) { const id = pick1(x + dx, y + dy); if (id) return id; } return null;
+}
 addEventListener("pointermove", e => {
   sm.tx = e.clientX / innerWidth * 2 - 1; sm.ty = e.clientY / innerHeight * 2 - 1;
-  if (e.target !== canvas || mode !== "desk") { hovered = null; tip.style.opacity = 0; return; }
+  if (e.target !== canvas || mode !== "desk" || e.pointerType === "touch") { hovered = null; tip.style.opacity = 0; return; }
   const id = pick(e.clientX, e.clientY); hovered = id; canvas.style.cursor = id ? "pointer" : "default";
   if (id) { const l = objects[id].userData.drawer ? ["Drawer", objects[id].userData.open ? "닫기" : "열기"] : LABEL[id] || ["", id];
     tip.innerHTML = `<small>${l[0]}</small><b>${l[1]}</b>`; tip.style.left = e.clientX + "px"; tip.style.top = e.clientY + "px"; tip.style.opacity = 1; }
@@ -895,19 +1271,28 @@ let down = null, panStart = 0;
 canvas.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; panStart = panX; });
 canvas.addEventListener("pointermove", e => {
   if (!down || mode !== "desk" || innerWidth > 760) return;
-  panX = Math.max(-3, Math.min(3, panStart - (e.clientX - down[0]) / innerWidth * 7));
-  HOME.pos.x = 1.26 + panX; HOME.look.x = panX * .9; tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone();
+  panX = Math.max(-1.6, Math.min(1.6, panStart - (e.clientX - down[0]) / innerWidth * 5));
+  setMobileHome(); tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone();
 });
 canvas.addEventListener("pointerup", e => {
   const d = down; down = null;
-  if (d && (mode === "frame" || mode === "diary") && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 8) { const fx = pick(e.clientX, e.clientY); if (fx !== mode) closeFrame(); return; }
-  if (!d || mode !== "desk" || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 8) return;
-  const id = pick(e.clientX, e.clientY); if (id) act(id);
+  if (d && mode === "diary" && camera.aspect < .9 && Math.abs(e.clientX - d[0]) > 40) {
+    const nx = e.clientX < d[0] ? 1 : 0; if (nx !== diaryPage) { diaryPage = nx; SFX.page(); const p = diaryPose(); tgtPos = p.pos; tgtLook = p.look; } return; }
+  const touch = e.pointerType === "touch";
+  if (d && (mode === "frame" || mode === "diary") && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 8) { const fx = pick(e.clientX, e.clientY, touch); if (fx !== mode) closeFrame(); return; }
+  if (!d || mode !== "desk" || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > (touch ? 14 : 8)) return;
+  const id = pick(e.clientX, e.clientY, touch); if (id) act(id);
 });
 
+// 폰: 책상 전체(서랍·스탠드·화분까지)가 화면 폭에 들어오도록 거리 계산
+function setMobileHome(){
+  const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+  const d = 3.9 / Math.tan(hfov / 2) + 1.5, dir = new THREE.Vector3(.08, .52, .85).normalize();
+  HOME.look.set(panX * .9, 2.1, .2); HOME.pos.copy(HOME.look).addScaledVector(dir, d); HOME.pos.x = HOME.look.x + .9;
+}
 function resize(){
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
-  if (w <= 760) { camera.fov = 40; HOME.pos.set(1.26 + panX, 11, 15); HOME.look.set(panX * .9, 2.2, 0); }
+  if (w <= 760) { camera.fov = 40; camera.aspect = w / h; setMobileHome(); }
   else { camera.fov = 30; HOME.pos.set(4.2, 9.5, 15.5); HOME.look.set(.2, 2.3, 0); }
   camera.updateProjectionMatrix();
   if (mode === "os") { const f = screenPose(); tgtPos = f.pos; tgtLook = f.look; }
@@ -925,12 +1310,21 @@ function loop(t){
     if (op && D.openG.parent !== D.g) { D.g.add(D.openG); D.g.remove(D.closed); }
     if (!op && D.closed.parent !== D.g) { D.g.add(D.closed); D.g.remove(D.openG); } }
   { const m = photoMat.userData.mix; m.value += ((mode === "frame" ? 1 : 0) - m.value) * .05; }
+  if (lampParts) { const L = lampParts; L.lv ??= 1;
+    const k = anim.lamp ? (t - anim.lamp) / 1000 : 9, flick = L.on && k < .25 ? (k < .06 || (k > .1 && k < .14) ? .25 : 1) : 1;   // 켤 때 살짝 깜빡
+    L.lv += ((L.on ? 1 : 0) * flick - L.lv) * (L.on ? .5 : .25);
+    L.beam.material.opacity = .38 * L.lv; L.pool.material.opacity = .45 * L.lv; L.beam.visible = L.pool.visible = L.lv > .02;
+    L.bulb.material.color.set(P.light).lerp(new THREE.Color(P.glow), L.lv); }
+  if (screenMat) { const k = anim.screen ? (t - anim.screen) / 1000 : 9;   // 브라운관 켤 때 번쩍
+    const b = k < .08 ? .2 : k < .3 ? 1 + 1.6 * (1 - (k - .08) / .22) : 1; screenMat.color.setScalar(b); }
   const sway = mode === "desk" ? .6 : 0;
   camera.position.set(curPos.x + sm.x * sway, curPos.y - sm.y * sway * .5, curPos.z); camera.lookAt(curLook);
   for (const [id, o] of Object.entries(objects)) {
     const u = o.userData, hov = id === hovered && mode === "desk";
     if (u.drawer) { const z = u.baseZ + (u.open ? 1.15 : hov ? .18 : 0) * (u.k || 1); o.position.z += (z - o.position.z) * .12; continue; }
     let y = u.baseY + (hov && id !== "keyboard" && id !== "mouse" ? .1 : 0);
+    if (id === "mouse") { const k = anim.mouse ? (t - anim.mouse) / 1000 : 9;   // 마우스: 살짝 밀었다 돌아옴
+      o.position.x = u.baseX + (k < .5 ? .09 * Math.sin(k / .5 * Math.PI * 2) : 0); o.position.z = u.baseZ + (k < .5 ? -.05 * Math.sin(k / .5 * Math.PI) : 0); }
     if (anim[id]) { const k = (t - anim[id]) / 1000, len = id === "keyboard" ? 1.1 : .25;
       if (k < len) y = u.baseY - (id === "keyboard" ? .03 * Math.abs(Math.sin(k * 40)) : .03 * Math.sin(k / len * Math.PI)); else anim[id] = 0; }
     o.position.y += (y - o.position.y) * .3;

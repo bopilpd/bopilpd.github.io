@@ -2,7 +2,15 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- 아이폰: 홈 화면에 추가하면 앱처럼 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="본방 계산기">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f5f4f0">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="bonbang-icon.png">
 <title>본방 계산기 by BP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +43,12 @@
     font-family: 'IBM Plex Sans KR', -apple-system, sans-serif;
     min-height: 100vh;
     padding: 32px 16px 80px;
+    padding: calc(32px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
+  button, input{ -webkit-tap-highlight-color: transparent; }
+  input{ -webkit-appearance: none; appearance: none; }
   .wrap{
     max-width: 440px;
     margin: 0 auto;
@@ -352,6 +365,17 @@
     .row-time input{ width: 60px; font-size:13px; }
     .action-btn{ flex: 1 1 0; }
   }
+  /* 아이폰: 16px보다 작은 입력칸은 누를 때 화면이 확대돼버림 → 터치 기기에선 16px */
+  @media (hover: none) and (pointer: coarse){
+    .row-name input, .row-time input, .target-input{ font-size: 16px; }
+    .row-time input{ width: 70px; padding: 6px 2px; }
+    .row-time{ flex-basis: 70px; }
+  }
+  /* 스크린샷 미리보기 (아이폰에서 길게 눌러 저장) */
+  .shot-overlay{ position:fixed; inset:0; background:rgba(20,20,18,.82); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; z-index:99; }
+  .shot-overlay img{ max-width:100%; max-height:72vh; border-radius:4px; box-shadow:0 8px 30px rgba(0,0,0,.4); -webkit-touch-callout: default; }
+  .shot-overlay p{ color:#fff; font-size:14px; margin:0; text-align:center; }
+  .shot-overlay button{ padding:10px 22px; border-radius:4px; border:1px solid #fff; background:transparent; color:#fff; font-size:14px; font-family:inherit; }
 </style>
 </head>
 <body>
@@ -378,7 +402,7 @@
     </div>
     <div class="sum-row">
       <div class="sum-label">목표 듀레이션</div>
-      <input id="targetInput" class="target-input" type="text" placeholder="mm:ss">
+      <input id="targetInput" class="target-input" type="text" inputmode="numeric" placeholder="mm:ss">
     </div>
   </div>
 
@@ -445,7 +469,7 @@ function defaultState(){
     ],
     preview: 40,        // 예고
     otherPreview: 20,   // 타팀 예고
-    target: 0
+    target: null   // 처음엔 비워두기 (0이면 '초과'로 보였음)
   };
 }
 
@@ -462,7 +486,8 @@ function loadState(){
 }
 
 function saveState(){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  // 아이폰 개인정보 보호 모드 등에서 저장이 막혀도 계산은 계속되게
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
 }
 
 let state = loadState();
@@ -485,7 +510,13 @@ function buildTimeInput(getSeconds, setSeconds, disabled){
   input.inputMode = 'numeric';
   input.value = formatTime(getSeconds());
   input.disabled = !!disabled;
-  input.addEventListener('focus', () => input.select());
+  // 아이폰은 select()만으론 전체 선택이 안 돼서 setSelectionRange로
+  const selAll = () => { try{ input.setSelectionRange(0, input.value.length); }catch(e){ input.select(); } };
+  let justFocused = false;
+  input.addEventListener('focus', () => { justFocused = true; setTimeout(selAll, 0); setTimeout(() => { justFocused = false; }, 400); });
+  // 터치하면 손을 뗄 때 선택이 풀려버려서, 뗀 직후 한 번 더 전체 선택
+  input.addEventListener('pointerup', (e) => { if(justFocused){ e.preventDefault(); selAll(); justFocused = false; } });
+  input.addEventListener('touchend', () => { if(justFocused) setTimeout(selAll, 0); });
   input.addEventListener('blur', () => {
     const secs = parseTime(input.value);
     setSeconds(secs);
@@ -750,14 +781,33 @@ document.getElementById('captureBtn').addEventListener('click', () => {
         inp.parentNode.replaceChild(box, inp);
       });
     }
-  }).then(canvas => {
+  }).then(canvas => new Promise(res => canvas.toBlob(blob => res({ canvas, blob }), 'image/png'))).then(async ({ canvas, blob }) => {
+    const name = ((state.title && state.title.trim()) ? state.title.trim() : '방송타이밍') + '.png';
+    const done = () => { btn.textContent = originalText; btn.disabled = false; };
+    const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    // 폰: 공유 시트 → '이미지 저장'으로 사진 앱에 저장
+    if(blob && navigator.canShare && window.File){
+      const file = new File([blob], name, { type: 'image/png' });
+      if(navigator.canShare({ files: [file] }) && (isIOS || /Android/i.test(navigator.userAgent))){
+        try{ await navigator.share({ files: [file], title: name }); done(); return; }
+        catch(e){ if(e && e.name === 'AbortError'){ done(); return; } }
+      }
+    }
+    // 공유가 안 되는 아이폰: 이미지를 띄워서 길게 눌러 저장
+    if(isIOS){
+      const ov = document.createElement('div'); ov.className = 'shot-overlay';
+      ov.innerHTML = '<img alt=""><p>이미지를 길게 눌러 \'사진 앱에 저장\'을 선택하세요</p><button type="button">닫기</button>';
+      ov.querySelector('img').src = canvas.toDataURL('image/png');
+      ov.querySelector('button').onclick = () => ov.remove();
+      document.body.appendChild(ov); done(); return;
+    }
+    // PC: 파일로 다운로드
     const link = document.createElement('a');
-    const name = (state.title && state.title.trim()) ? state.title.trim() : '방송타이밍';
-    link.download = name + '.png';
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-    btn.textContent = originalText;
-    btn.disabled = false;
+    link.download = name;
+    link.href = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+    document.body.appendChild(link); link.click(); link.remove();
+    if(blob) setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+    done();
   }).catch(() => {
     btn.textContent = originalText;
     btn.disabled = false;
