@@ -31,7 +31,7 @@
   a{color:inherit}
   .mono{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
   canvas{display:block;outline:none;touch-action:none}
-  #c{position:fixed;inset:0}
+  #c{position:fixed;inset:0;width:100%;height:100%}   /* 꼭 화면 크기로 고정: 안 그러면 레티나·폰(픽셀 2배)에서 그림이 2배로 커져 클릭 위치가 어긋남 */
   .grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.22;mix-blend-mode:multiply;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
@@ -39,7 +39,7 @@
   header > *{pointer-events:auto}
   .who b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1}
   .who span{opacity:.75}
-  .who .intro{font-family:"G11",var(--retro);margin-top:14px;font-size:11.5px;line-height:1.75;opacity:.72;max-width:300px}
+  .who .intro{pointer-events:none;font-family:"G11",var(--retro);margin-top:14px;font-size:11.5px;line-height:1.75;opacity:.72;max-width:300px}
   header nav{display:flex;gap:22px}
   header nav a{cursor:pointer;text-transform:none;border-bottom:1px solid transparent}
   header nav a:hover{border-color:var(--ivory)}
@@ -83,7 +83,7 @@
 
   .dico{position:absolute;width:96px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px;text-align:center;cursor:pointer;color:var(--ivory)}
   .dico svg{width:44px;height:44px;filter:drop-shadow(2px 2px 0 rgba(27,39,102,.8))}
-  .dico span{font-size:12px;line-height:1.3;padding:1px 4px;text-shadow:1px 1px 0 var(--deep)}
+  .dico span{font-size:12px;line-height:1.35;padding:1px 4px;white-space:nowrap;text-shadow:1px 1px 0 var(--deep)}
   .dico:hover span{background:var(--ivory);color:var(--deep);text-shadow:none}
 
   .w{position:absolute;display:flex;flex-direction:column;background:var(--paper);border:2px solid var(--deep);box-shadow:6px 6px 0 var(--deep);border-radius:6px;min-width:260px;max-height:calc(100% - 70px);
@@ -566,7 +566,7 @@ photoMat.onBeforeCompile = sh => {
   C(g, .25, .25, .02, 0, .01, 0, 32);
   const coffee = C(g, .255, .255, .02, 0, .47, 0, 32);
   const h = mesh(new THREE.TorusGeometry(.14, .035, 10, 24), MAT, 0); h.position.set(.3, .3, 0); g.add(h);
-  desk.add(g); slots.mug = g;
+  desk.add(g); slots.mug = g; clickable("mug", g);
 }
 // 플로피 (장식)
 { const g = new THREE.Group(); g.position.set(-1.55, Y, -.65); g.rotation.y = .3; B(g, .5, .03, .5, 0, .015, 0); B(g, .24, .032, .14, 0, .016, -.16); desk.add(g); }
@@ -593,7 +593,7 @@ photoMat.onBeforeCompile = sh => {
   C(g, .025, .025, 1.2, 0, 1.05, 0, 6);
   [[.18,1.0,.4],[-.2,1.2,-.5],[.15,1.45,1.6],[-.12,1.65,2.4],[.05,1.85,.9]].forEach(([x,y,r]) => {
     const l = mesh(new THREE.SphereGeometry(.17, 12, 8), MAT, 0); l.scale.set(1, .35, .55); l.position.set(x, y, 0); l.rotation.set(.3, r, x > 0 ? -.5 : .5); g.add(l); });
-  desk.add(g); slots.plant = g;
+  desk.add(g); slots.plant = g; clickable("plant", g);
 }
 // 의자
 { const g = new THREE.Group(); g.position.set(-.4, 0, 2.7);
@@ -713,6 +713,12 @@ async function loadModels(){
       slot.parent.add(wrap); slot.parent.remove(slot);
       if (slot.userData.id) { wrap.userData = { ...slot.userData, baseY:wrap.position.y, baseZ:wrap.position.z }; objects[slot.userData.id] = wrap; }
       slots[key] = wrap;
+      if (key === "plant") {   // 잎 부분만 따로 흔들 수 있게, 잎 밑동을 축으로 감싸기
+        let leaf = null, best = 0;
+        model.traverse(o => { if (!o.isMesh) return; o.geometry.computeBoundingBox(); const h = o.geometry.boundingBox.max.y - o.geometry.boundingBox.min.y; if (h > best) { best = h; leaf = o; } });
+        if (leaf) { const bb = leaf.geometry.boundingBox, base = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.min.y, (bb.min.z + bb.max.z) / 2).applyMatrix4(leaf.matrix);
+          const pivot = new THREE.Group(); pivot.position.copy(base); leaf.parent.add(pivot); pivot.add(leaf); leaf.position.sub(base); plantLeaves = pivot; }
+      }
     } catch (e) { console.warn("모델을 불러오지 못했어요:", path, e); }
   }
 }
@@ -744,6 +750,16 @@ const SFX = {
   boot(){ if (!soundOn) return; const t = ac().currentTime; [523, 659, 784, 1047].forEach((f, i) => tone(t + i * .12, f, f, .35, .12, "triangle")); },
   error(){ if (!soundOn) return; const t = ac().currentTime; tone(t, 220, 200, .25, .2, "square"); tone(t + .14, 180, 160, .3, .18, "square"); },
   open(){ if (!soundOn) return; tone(ac().currentTime, 880, 1320, .07, .08, "triangle"); },
+  // 컵이 책상에 부딪히는 소리: 둔탁한 툭 + 도자기 울림, 두 번 달그락
+  clink(){ if (!soundOn) return; const a = ac(), t = a.currentTime;
+    [[0, 1], [.11, .55]].forEach(([d, v]) => { tick_(t + d, 900, .5 * v, .02);
+      tone(t + d, 2350, 2300, .22, .07 * v, "sine"); tone(t + d, 3720, 3650, .14, .035 * v, "sine"); tone(t + d, 180, 120, .07, .18 * v); }); },
+  // 잎 흔들리는 소리: 사락사락
+  rustle(){ if (!soundOn) return; const a = ac(), t = a.currentTime;
+    for (let i = 0; i < 7; i++) { const d = i * .07 + Math.random() * .04, s = noise(.12), bp = a.createBiquadFilter(), g = a.createGain();
+      bp.type = "bandpass"; bp.frequency.value = 3800 + Math.random() * 2600; bp.Q.value = 1.4;
+      const v = .16 * Math.exp(-i * .28); g.gain.setValueAtTime(.0001, t + d); g.gain.linearRampToValueAtTime(v, t + d + .02); g.gain.exponentialRampToValueAtTime(.001, t + d + .12);
+      s.connect(bp).connect(g).connect(a.destination); s.start(t + d); } },
   // 브라운관 켜는 소리: 퉁 + 지지직 + 높은 웅~
   crt(){ if (!soundOn) return; const a = ac(), t = a.currentTime;
     tone(t, 70, 38, .3, .55); tick_(t, 300, .5, .06);
@@ -767,7 +783,8 @@ let tgtPos = HOME.pos.clone(), tgtLook = HOME.look.clone(), panX = 0;
 const sm = { x:0, y:0, tx:0, ty:0 };
 let photoTarget = 0;
 let hovered = null, mode = "desk";   // desk | os | frame
-const anim = {};                       // 눌림 애니메이션
+const anim = {};
+let plantLeaves = null;                       // 눌림 애니메이션
 
 function screenPose(){
   const c = new THREE.Vector3(); monitor.localToWorld(c.set(0, .88, .33));
@@ -776,10 +793,20 @@ function screenPose(){
 }
 
 /* ══════════ 책상 위 동작 ══════════ */
-const LABEL = { pc:["Computer","컴퓨터 켜기"], frame:["Photo frame","가까이 보기"], diary:["Diary","일기장 펼치기"], keyboard:["Keyboard","타닥타닥"], mouse:["Mouse","딸깍"], lamp:["Lamp","불 켜기 / 끄기"] };
+// 서랍을 열면 그 서랍 쪽으로 다가가서 보기
+function focusDrawer(o){
+  const p = o.getWorldPosition(new THREE.Vector3()), look = p.clone().add(new THREE.Vector3(0, .1, .9));
+  const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+  const d = Math.max(5.2, (3.2 / 2) / Math.tan(hfov / 2), (2.2 / 2) / Math.tan(vfov / 2));
+  tgtLook = look; tgtPos = look.clone().addScaledVector(new THREE.Vector3(p.x > 0 ? .35 : -.35, .8, 1).normalize(), d);
+}
+const LABEL = { pc:["Computer","컴퓨터 켜기"], frame:["Photo frame","가까이 보기"], diary:["Diary","일기장 펼치기"], keyboard:["Keyboard","타닥타닥"], mouse:["Mouse","딸깍"], lamp:["Lamp","불 켜기 / 끄기"], mug:["Mug","툭"], plant:["Plant","살랑살랑"] };
 function act(id){
   const o = objects[id]; if (!o) return;
-  if (o.userData.drawer) { o.userData.open = !o.userData.open; SFX.drawer(o.userData.open); return; }
+  if (o.userData.drawer) { o.userData.open = !o.userData.open; SFX.drawer(o.userData.open);
+    if (o.userData.open) focusDrawer(o); else { tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone(); } return; }
+  if (id === "mug")      { SFX.clink(); anim.mug = performance.now(); return; }
+  if (id === "plant")    { SFX.rustle(); anim.plant = performance.now(); return; }
   if (id === "keyboard") { SFX.type(); anim.keyboard = performance.now(); return; }
   if (id === "mouse")    { SFX.click(); anim.mouse = performance.now(); return; }
   if (id === "lamp")     { SFX.lamp(); anim.lamp = performance.now(); if (lampParts) lampParts.on = !lampParts.on; return; }
@@ -960,12 +987,19 @@ function drawDiary(){
   c.fillStyle = "#1b2766"; c.textBaseline = "alphabetic";
   c.font = '120px "Nanum Pen Script", cursive'; c.fillText(it.title || it.date, 190, 180);
   c.font = '112px "Nanum Pen Script", cursive';
-  // 글자 단위 줄바꿈: 왼쪽 페이지 → 오른쪽 페이지
+  // 단어(띄어쓰기) 단위 줄바꿈: 왼쪽 페이지 → 오른쪽 페이지. 한 단어가 한 줄보다 길 때만 글자 단위로 자름
   const cols = [[190, half - 90], [half + 110, W - 90]]; let col = 0, y = top + lh - 16, line = "";
-  const put = () => { c.fillText(line, cols[col][0], y); line = ""; y += lh; if (y > H - 50) { col++; y = top + lh - 16; } };
+  const width = () => cols[Math.min(col, 1)][1] - cols[Math.min(col, 1)][0];
+  const put = () => { if (col > 1) return; c.fillText(line, cols[col][0], y); line = ""; y += lh; if (y > H - 50) { col++; y = top + lh - 16; } };
   const body = (it.title ? it.date + "\n\n" : "") + it.text;
-  for (const para of body.split("\n")) { for (const ch of para) { if (col > 1) break; const t = line + ch;
-      if (c.measureText(t).width > cols[col][1] - cols[col][0]) put(); line += ch; } if (col <= 1) put(); }
+  for (const para of body.split("\n")) {
+    for (const word of para.split(" ")) { if (col > 1) break;
+      const t = line ? line + " " + word : word;
+      if (c.measureText(t).width <= width()) { line = t; continue; }
+      if (line) put();
+      if (c.measureText(word).width <= width()) { line = word; continue; }
+      for (const ch of word) { if (c.measureText(line + ch).width > width()) put(); line += ch; } }
+    put(); }
   c.font = '64px "Nanum Pen Script", cursive'; c.fillStyle = "#6d76a8"; c.fillText(`— ${DIARY.length - di} / ${DIARY.length}`, W - 330, H - 60);
   tL.needsUpdate = tR.needsUpdate = true;
 }
@@ -974,7 +1008,7 @@ function diaryPose(){
   const { g, PW, PD } = diaryParts, narrow = camera.aspect < .9;   // 폰 세로: 한 페이지씩 (좌우로 밀어서 넘김)
   const c = new THREE.Vector3(narrow ? (diaryPage ? 1 : -1) * PW / 2 : 0, .1, 0); g.localToWorld(c);
   const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-  const d = Math.max((PW * (narrow ? 1.1 : 2.25) / 2) / Math.tan(hfov / 2), (PD * 1.25 / 2) / Math.tan(vfov / 2));
+  const d = Math.max((PW * (narrow ? 1.5 : 3.1) / 2) / Math.tan(hfov / 2), (PD * 1.8 / 2) / Math.tan(vfov / 2));
   return { pos:c.clone().add(new THREE.Vector3(0, d, d * .12)), look:c };
 }
 function openDiary(){
@@ -1242,7 +1276,7 @@ function buildDesktop(){
   osDesk.querySelectorAll(".dico").forEach(d => d.remove());
   const mob = innerWidth <= 760;
   DESK_ICONS.forEach((d, i) => {
-    const el = document.createElement("div"); el.className = "dico"; el.dataset.open = d.open; el.innerHTML = ICON[d.icon] + `<span>${d.name}</span>`;
+    const el = document.createElement("div"); el.className = "dico"; el.dataset.open = d.open; el.innerHTML = ICON[d.icon] + `<span>${esc(d.name).replace(" (", "<br>(")}</span>`;
     if (mob) { el.style.left = (4 + (i % 3) * 32) + "%"; el.style.top = (20 + Math.floor(i / 3) * 112) + "px"; }
     else { el.style.left = "16px"; el.style.top = (18 + i * 98) + "px"; }
     osDesk.appendChild(el);
@@ -1274,7 +1308,7 @@ addEventListener("keydown", e => {
   if (mode === "desk" && e.key.length === 1) { SFX.tap(); anim.keyboard = performance.now(); }
 });
 
-const NAV = [["About me","about"],["Programs(TV Show)","tv"],["Programs(Software)","soft"],["Contact","contact"]];
+const NAV = [["About me","about"],["Programs(TV Show)","tv"],["Programs(Software)","soft"],["Investing","invest"],["Favorites","fav"],["Contact","contact"]];
 document.getElementById("nav").innerHTML = NAV.map(([t, id]) => `<a data-id="${id}">${t}</a>`).join("");
 document.querySelectorAll("#nav a").forEach(a => a.onclick = () => openOS(a.dataset.id));
 
@@ -1334,7 +1368,7 @@ canvas.addEventListener("pointerup", e => {
   if (!d || mode !== "desk" || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > (touch ? 14 : 8)) return;
   const id = pick(e.clientX, e.clientY, touch); if (!id) return;
   // 멀리서 작은 물건(키보드·마우스·서랍·스탠드)을 누르면 먼저 가까이 다가가면서 동작
-  if (zoom < .6 && !["pc", "frame", "diary"].includes(id)) setZoom(1);
+  if (zoom < .6 && !["pc", "frame", "diary"].includes(id) && !id.startsWith("drawer")) setZoom(1);
   act(id);
 });
 
@@ -1376,15 +1410,17 @@ function updateHome(){
   HOME.pos.lerpVectors(FARV.pos, NEARV.pos, e); HOME.look.lerpVectors(FARV.look, NEARV.look, e);
 }
 function resize(){
-  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
-  camera.fov = w <= 760 ? 40 : 30; camera.aspect = w / h;
+  // 화면에 실제로 그려지는 캔버스 크기 기준 (폰 주소창이 들어가고 나와도 클릭 위치가 안 어긋나게)
+  const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+  renderer.setSize(w, h, false); camera.fov = innerWidth <= 760 ? 40 : 30; camera.aspect = w / h;
   camera.updateProjectionMatrix(); updateHome();
   if (mode === "os") { const f = screenPose(); tgtPos = f.pos; tgtLook = f.look; }
   else if (mode === "frame") { const f = framePose(); tgtPos = f.pos; tgtLook = f.look; }
   else if (mode === "diary") { const f = diaryPose(); tgtPos = f.pos; tgtLook = f.look; }
   else { tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone(); }
 }
-addEventListener("resize", resize); resize();
+addEventListener("resize", resize); window.visualViewport?.addEventListener("resize", resize);
+addEventListener("orientationchange", () => setTimeout(resize, 300)); resize();
 
 /* ══════════ 루프 ══════════ */
 function loop(t){
@@ -1399,6 +1435,11 @@ function loop(t){
     L.lv += ((L.on ? 1 : 0) * flick - L.lv) * (L.on ? .5 : .25);
     L.beam.material.opacity = .38 * L.lv; L.pool.material.opacity = .45 * L.lv; L.beam.visible = L.pool.visible = L.lv > .02;
     L.bulb.material.color.set(P.light).lerp(new THREE.Color(P.glow), L.lv); }
+  { const k = anim.mug ? (t - anim.mug) / 1000 : 9, g = slots.mug;   // 컵: 달그락 흔들림
+    if (g) { const a = k < 1 ? Math.exp(-k * 6) : 0; g.rotation.z = .14 * Math.sin(k * 34) * a; g.rotation.x = .06 * Math.sin(k * 27 + 1) * a; } }
+  { const k = anim.plant ? (t - anim.plant) / 1000 : 9, g = plantLeaves || slots.plant;   // 화분: 잎 살랑
+    if (g) { const a = k < 2 ? Math.exp(-k * 2.4) : 0, amp = plantLeaves ? .16 : .05;
+      g.rotation.z = amp * Math.sin(k * 13) * a; g.rotation.x = amp * .5 * Math.sin(k * 9 + .8) * a; } }
   if (screenMat) { const k = anim.screen ? (t - anim.screen) / 1000 : 9;   // 브라운관 켤 때 번쩍
     const b = k < .08 ? .2 : k < .3 ? 1 + 1.6 * (1 - (k - .08) / .22) : 1; screenMat.color.setScalar(b); }
   const sway = mode === "desk" ? .6 : 0;
