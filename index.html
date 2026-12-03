@@ -306,6 +306,9 @@ const TICKER = "Now airing — SBS <틈만나면,> 시즌 5 · 화 21:00";
 const P = { bg:"#3651d4", shadow:"#3a52c9", light:"#efebe2", line:"#1b2766", beam:"#c8d2ff", accent:"#ffd84a", accentDark:"#e0b52c", glow:"#ffe27a" };
 
 // 일기장 (맨 위가 가장 최근)
+// 서랍 속 헤드폰: 누르면 이 음악으로
+const HEADPHONE_DRAWER = "drawer2";
+const HEADPHONE_LINK = "https://www.youtube.com/watch?v=iHEmuO23UIQ&list=RDiHEmuO23UIQ&start_radio=1";
 const DIARY = [
   { title:"<월간 일기>", date:"2026년 12월",
     text:"-올해 가장 바쁠 것 같은 달이 찾아왔다\n촬영 5개, 방송 5개, 연예대상 그리고 건강검진 같은 연말 이벤트 등\n그래도 12월은 늘 설렌다" },
@@ -319,7 +322,7 @@ const FAMILY = [
 const ABOUT_PHOTO = "img/who.jpg";
 
 // 외부 3D 모델 + 라이선스
-const MODELS = { chair:"models/chair.glb", frame:"models/frame.glb", desk:"models/desk.glb", keyboard:"models/keyboard.glb", mouse:"models/mouse.glb", mug:"models/mug.glb", notebook:"models/notebook.glb", lamp:"", plant:"models/plant.glb" };
+const MODELS = { chair:"models/chair.glb", frame:"models/frame.glb", desk:"models/desk.glb", keyboard:"models/keyboard.glb", mouse:"models/mouse.glb", mug:"models/mug.glb", notebook:"models/notebook.glb", headphones:"models/headphones.glb", lamp:"", plant:"models/plant.glb" };
 const MODEL_ROT = { chair: Math.PI };
 const CREDITS = [
   `<a href="https://poly.pizza/m/bOuqwqoXiy2" target="_blank" rel="noopener">Chair</a> by <a href="https://poly.pizza/u/CMHT%20Oculus" target="_blank" rel="noopener">CMHT Oculus</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
@@ -330,8 +333,9 @@ const CREDITS = [
   `<a href="https://poly.pizza/m/eYH-QqBybgU" target="_blank" rel="noopener">Coffee Mug</a> by <a href="https://poly.pizza/u/Michael%20Fuchs" target="_blank" rel="noopener">Michael Fuchs</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
   `<a href="https://poly.pizza/m/9Ptsg_xZt6B" target="_blank" rel="noopener">Notebook</a> by <a href="https://poly.pizza/u/jeremy" target="_blank" rel="noopener">jeremy</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
   `<a href="https://poly.pizza/m/Kgt363WkKd" target="_blank" rel="noopener">Flower Pot</a> by <a href="https://poly.pizza/u/Zsky" target="_blank" rel="noopener">Zsky</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
+  `<a href="https://poly.pizza/m/EwlPidEswV" target="_blank" rel="noopener">Headphones</a> by <a href="https://poly.pizza/u/J-Toastie" target="_blank" rel="noopener">J-Toastie</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
   `Built with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>`,
-  `Design inspired by <a href="https://jonatanrobin.com" target="_blank" rel="noopener">Jonatan Robin</a>'s portfolio — made with respect, not copied.`,
+  `Design inspired by <a href="https://jonatanrobin.com" target="_blank" rel="noopener">Jonatan Robin</a>'s portfolio — made with respect.`,
 ];
 
 // 모니터 속 프로그램들
@@ -658,6 +662,23 @@ function fit(model, size, rotY = 0){
   const wrap = new THREE.Group(); inner.position.set(-c.x, -box.min.y, -c.z); wrap.add(inner); wrap.scale.setScalar(k);
   return wrap;
 }
+function putInDrawer(h, drawer, [SX, SY, SZ]){
+  desk.updateMatrixWorld(true);
+  // 옆으로 눕힌 헤드폰, 길이 0.95
+  const lie = new THREE.Group(); lie.add(h); h.rotation.z = Math.PI / 2; h.rotation.y = .35; lie.updateMatrixWorld(true);
+  const hb = new THREE.Box3().setFromObject(lie), hs = hb.getSize(new THREE.Vector3()), hc = hb.getCenter(new THREE.Vector3());
+  const k = .95 / Math.max(hs.x, hs.z); h.position.set(-hc.x, -hb.min.y, -hc.z); lie.updateMatrixWorld(true);
+  // 서랍 바닥 높이: 서랍 가운데 위에서 아래로 쏴서 찾기
+  const db = new THREE.Box3().setFromObject(drawer), c = db.getCenter(new THREE.Vector3());
+  c.z = db.max.z - .62;   // 서랍은 길어서 열었을 때 보이는 앞쪽에 둠
+  const rc = new THREE.Raycaster(new THREE.Vector3(c.x, db.max.y + 1, c.z), new THREE.Vector3(0, -1, 0));
+  const hit = rc.intersectObject(drawer, true).find(x => x.object.isMesh && x.point.y < db.max.y - .05);
+  const floor = new THREE.Vector3(c.x, hit ? hit.point.y + .005 : db.min.y + (db.max.y - db.min.y) * .15, c.z);
+  const wrap = new THREE.Group(); wrap.add(lie);
+  drawer.worldToLocal(wrap.position.copy(floor));
+  const ws = drawer.getWorldScale(new THREE.Vector3()); wrap.scale.set(k / ws.x, k / ws.y, k / ws.z);
+  drawer.add(wrap); clickable("headphones", wrap);
+}
 async function loadDeskSet(GLTFLoader){
   const L = new GLTFLoader(), get = p => L.loadAsync(p).then(g => prep(g.scene));
   const jobs = [];
@@ -672,6 +693,8 @@ async function loadDeskSet(GLTFLoader){
     m.traverse(o => { if (!o.isMesh) return; let p = o; while (p && !/^Desk_Drawer/.test(p.name)) p = p.parent; if (!p) o.userData.deskBody = true; });
     dr.sort((a, b) => a.position.x - b.position.x || b.position.y - a.position.y)
       .forEach((o, i) => clickable("drawer" + i, o, { drawer:true, open:false, k:1 / SZ }));
+    // 서랍 속 헤드폰 (서랍과 같이 움직이게 서랍에 붙임)
+    if (MODELS.headphones && objects[HEADPHONE_DRAWER]) return get(MODELS.headphones).then(h => putInDrawer(h, objects[HEADPHONE_DRAWER], [SX, SY, SZ]));
   }));
   // 키보드 · 마우스 · 머그: 임시 모양 자리에 그대로
   const swap = (key, size, rotY) => MODELS[key] && jobs.push(get(MODELS[key]).then(m => {
@@ -693,7 +716,7 @@ async function loadDeskSet(GLTFLoader){
   await Promise.all(jobs.map(p => p.catch(e => console.warn("모델을 불러오지 못했어요:", e))));
 }
 async function loadModels(){
-  const SPECIAL = ["frame", "desk", "keyboard", "mouse", "mug", "notebook"];
+  const SPECIAL = ["frame", "desk", "keyboard", "mouse", "mug", "notebook", "headphones"];
   const list = Object.entries(MODELS).filter(([k, p]) => p && !SPECIAL.includes(k));
   const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
   if (MODELS.frame) loadFrame(GLTFLoader).catch(e => console.warn("액자 모델을 불러오지 못했어요:", e));
@@ -807,11 +830,12 @@ function focusDrawer(o){
   const d = Math.max(6.4, (3.4 / 2) / Math.tan(hfov / 2), (2.2 / 2) / Math.tan(vfov / 2));
   tgtLook = look; tgtPos = look.clone().addScaledVector(new THREE.Vector3(p.x > 0 ? .35 : -.35, .8, 1).normalize(), d);
 }
-const LABEL = { pc:["Computer","컴퓨터 켜기"], frame:["Photo frame","가까이 보기"], diary:["Diary","일기장 펼치기"], keyboard:["Keyboard","타닥타닥"], mouse:["Mouse","딸깍"], lamp:["Lamp","불 켜기 / 끄기"], mug:["Mug","툭"], plant:["Plant","살랑살랑"] };
+const LABEL = { pc:["Computer","컴퓨터 켜기"], frame:["Photo frame","가까이 보기"], diary:["Diary","일기장 펼치기"], keyboard:["Keyboard","타닥타닥"], mouse:["Mouse","딸깍"], lamp:["Lamp","불 켜기 / 끄기"], mug:["Mug","툭"], headphones:["Headphones","음악 듣기 ♪"], plant:["Plant","살랑살랑"] };
 function act(id){
   const o = objects[id]; if (!o) return;
   if (o.userData.drawer) { o.userData.open = !o.userData.open; SFX.drawer(o.userData.open);
     if (o.userData.open) focusDrawer(o); else { tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone(); } return; }
+  if (id === "headphones") { SFX.click(); anim.hp = performance.now(); window.open(HEADPHONE_LINK, "_blank", "noopener"); return; }
   if (id === "mug")      { SFX.clink(); anim.mug = performance.now(); return; }
   if (id === "plant")    { SFX.rustle(); anim.plant = performance.now(); return; }
   if (id === "keyboard") { SFX.type(); anim.keyboard = performance.now(); return; }
