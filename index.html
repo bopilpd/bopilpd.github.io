@@ -573,7 +573,7 @@ photoMat.onBeforeCompile = sh => {
 
 /* ── 임시 모양 (외부 모델 받으면 교체) ── */
 // 스탠드
-{ const g = new THREE.Group(); g.position.set(-2.75, Y, -1.0); g.rotation.y = .5;
+{ const g = new THREE.Group(); g.position.set(-2.75, Y, -1.0); g.rotation.y = -.62;   // 책상 가운데 쪽을 비추게
   C(g, .26, .3, .06, 0, .03, 0, 28);
   const a1 = C(g, .03, .03, 1.3, .15, .66, 0, 8); a1.rotation.z = -.22;
   const a2 = C(g, .03, .03, .8, .55, 1.4, 0, 8); a2.rotation.z = -1.1;
@@ -616,7 +616,7 @@ async function loadFrame(GLTFLoader){
     o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), LINE)); });
   // 크기 맞추기 + 앞면이 책상 앞쪽(+z)을 보게
   const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
-  const S = 1.25 / size.y, holder = new THREE.Group();
+  const S = .85 / size.y, holder = new THREE.Group();
   model.position.set(-ctr.x, -box.min.y, -ctr.z); holder.add(model); holder.scale.setScalar(S); holder.rotation.y = Math.PI + (MODEL_ROT.frame || 0);
   f.add(holder); f.updateMatrixWorld(true);
   // 사진 판의 네 꼭짓점 → 사진 평면 위치·크기·기울기
@@ -669,6 +669,7 @@ async function loadDeskSet(GLTFLoader){
     desk.remove(deskBody); desk.add(w);
     Object.keys(objects).filter(k => k.startsWith("drawer")).forEach(k => delete objects[k]);
     const dr = []; m.traverse(o => { if (/^Desk_Drawer\d$/.test(o.name)) dr.push(o); });
+    m.traverse(o => { if (!o.isMesh) return; let p = o; while (p && !/^Desk_Drawer/.test(p.name)) p = p.parent; if (!p) o.userData.deskBody = true; });
     dr.sort((a, b) => a.position.x - b.position.x || b.position.y - a.position.y)
       .forEach((o, i) => clickable("drawer" + i, o, { drawer:true, open:false, k:1 / SZ }));
   }));
@@ -682,6 +683,12 @@ async function loadDeskSet(GLTFLoader){
   if (MODELS.notebook) jobs.push(get(MODELS.notebook).then(m => {
     const w = fit(m, { z:1.35 }, 0); w.rotation.y = -.15; w.position.x = -.25;
     diaryParts.closed = w; diaryParts.g.add(w); diaryParts.g.remove(diaryParts.openG);
+    // 노트(리걸패드) 위에 바로 손글씨: 줄 간격을 모델의 줄에 맞춤
+    const pc = document.createElement("canvas"); pc.width = 1024; pc.height = 1336;
+    const pt = new THREE.CanvasTexture(pc); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 8;
+    const pad = new THREE.Mesh(new THREE.PlaneGeometry(6.9, 9.0), new THREE.MeshBasicMaterial({ map:pt, transparent:true, toneMapped:false, depthWrite:false }));
+    pad.rotation.x = -Math.PI / 2; pad.position.set(0, .14, .35); pad.raycast = () => {}; m.add(pad);
+    diaryParts.pad = { cv:pc, tex:pt }; drawDiary();
   }));
   await Promise.all(jobs.map(p => p.catch(e => console.warn("모델을 불러오지 못했어요:", e))));
 }
@@ -795,9 +802,9 @@ function screenPose(){
 /* ══════════ 책상 위 동작 ══════════ */
 // 서랍을 열면 그 서랍 쪽으로 다가가서 보기
 function focusDrawer(o){
-  const p = o.getWorldPosition(new THREE.Vector3()), look = p.clone().add(new THREE.Vector3(0, .1, .9));
+  const p = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()), look = p.clone().add(new THREE.Vector3(0, .1, .9));
   const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-  const d = Math.max(5.2, (3.2 / 2) / Math.tan(hfov / 2), (2.2 / 2) / Math.tan(vfov / 2));
+  const d = Math.max(6.4, (3.4 / 2) / Math.tan(hfov / 2), (2.2 / 2) / Math.tan(vfov / 2));
   tgtLook = look; tgtPos = look.clone().addScaledVector(new THREE.Vector3(p.x > 0 ? .35 : -.35, .8, 1).normalize(), d);
 }
 const LABEL = { pc:["Computer","컴퓨터 켜기"], frame:["Photo frame","가까이 보기"], diary:["Diary","일기장 펼치기"], keyboard:["Keyboard","타닥타닥"], mouse:["Mouse","딸깍"], lamp:["Lamp","불 켜기 / 끄기"], mug:["Mug","툭"], plant:["Plant","살랑살랑"] };
@@ -962,10 +969,10 @@ function setPhoto(i){
 }
 function framePose(){
   const { f, FH, center, normal } = frameParts;
-  const c = (center ? center.clone() : new THREE.Vector3(0, .6, 0)).add(new THREE.Vector3(0, -.06, 0)); f.localToWorld(c);
+  const c = (center ? center.clone() : new THREE.Vector3(0, .6, 0)).add(new THREE.Vector3(0, -(FH || 1) * .1, 0)); f.localToWorld(c);
   const n = (normal ? normal.clone() : new THREE.Vector3(0, 0, 1)).transformDirection(f.matrixWorld);
   const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-  const H = FH * 1.22, Wd = (frameParts.pw || .8) * 1.35, fit = Math.max((H / 2) / Math.tan(vfov / 2), (Wd / 2) / Math.tan(hfov / 2));
+  const H = FH * 1.6, Wd = (frameParts.pw || .8) * 1.35, fit = Math.max((H / 2) / Math.tan(vfov / 2), (Wd / 2) / Math.tan(hfov / 2));
   return { pos:c.clone().add(n.multiplyScalar(fit)), look:c };
 }
 const frameUI = document.getElementById("frameUI");
@@ -976,7 +983,27 @@ function drawViewUI(){
 const drawFrameUI = drawViewUI;
 /* ── 일기장 ── */
 let di = 0;
+function drawPad(){
+  const { cv, tex } = diaryParts.pad, c = cv.getContext("2d"), W = cv.width, H = cv.height, it = DIARY[di];
+  c.clearRect(0, 0, W, H);
+  const lineY = i => (0.64 + i * 0.6468) / 9.0 * H;          // 모델의 빨간 줄 위치
+  c.fillStyle = "rgba(27,39,102,.92)"; c.textBaseline = "alphabetic";
+  const left = 80, maxW = W - 230;
+  c.font = '92px "Nanum Pen Script", cursive'; c.fillText(it.title || it.date, left, lineY(0) - 16);
+  c.font = '74px "Nanum Pen Script", cursive';
+  const lines = []; const body = (it.title ? it.date + "\n\n" : "") + it.text;
+  for (const para of body.split("\n")) { let line = "";
+    for (const word of para.split(" ")) { const t = line ? line + " " + word : word;
+      if (c.measureText(t).width <= maxW) { line = t; continue; } if (line) lines.push(line);
+      if (c.measureText(word).width <= maxW) { line = word; continue; }
+      line = ""; for (const ch of word) { if (c.measureText(line + ch).width > maxW) { lines.push(line); line = ""; } line += ch; } }
+    lines.push(line); }
+  lines.slice(0, 12).forEach((l, i) => c.fillText(l, left, lineY(i + 1) - 14));
+  if (DIARY.length > 1) { c.font = '56px "Nanum Pen Script", cursive'; c.fillStyle = "rgba(27,39,102,.55)"; c.fillText(`— ${DIARY.length - di} / ${DIARY.length}`, W - 250, H - 30); }
+  tex.needsUpdate = true;
+}
 function drawDiary(){
+  if (diaryParts.pad) return drawPad();
   const { cv, tL, tR } = diaryParts, c = cv.getContext("2d"), W = cv.width, H = cv.height, half = W / 2, it = DIARY[di];
   c.fillStyle = "#fbf8f0"; c.fillRect(0, 0, W, H);
   const g = c.createLinearGradient(half - 60, 0, half + 60, 0); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(.5, "rgba(27,39,102,.18)"); g.addColorStop(1, "rgba(0,0,0,0)");
@@ -1005,6 +1032,12 @@ function drawDiary(){
 }
 let diaryPage = 0;
 function diaryPose(){
+  if (diaryParts.closed) {   // 노트 모델: 위에서 내려다보며 노트 전체 + 여유
+    const b = new THREE.Box3().setFromObject(diaryParts.closed), c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
+    const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+    const narrow = camera.aspect < .9, d = Math.max((sz.x * (narrow ? 1.12 : 1.6) / 2) / Math.tan(hfov / 2), (sz.z * 1.45 / 2) / Math.tan(vfov / 2));
+    return { pos:c.clone().add(new THREE.Vector3(0, d, d * .14)), look:c };
+  }
   const { g, PW, PD } = diaryParts, narrow = camera.aspect < .9;   // 폰 세로: 한 페이지씩 (좌우로 밀어서 넘김)
   const c = new THREE.Vector3(narrow ? (diaryPage ? 1 : -1) * PW / 2 : 0, .1, 0); g.localToWorld(c);
   const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
@@ -1323,8 +1356,17 @@ const isVis = o => { for (; o; o = o.parent) if (!o.visible) return false; retur
 function pick1(x, y){
   const r = canvas.getBoundingClientRect();
   ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects(scene.children, true).find(h => h.object.isMesh && isVis(h.object));
-  if (!hit) return null; let o = hit.object; while (o && !o.userData?.id) o = o.parent; return o?.userData?.id || null;
+  const hits = ray.intersectObjects(scene.children, true).filter(h => h.object.isMesh && isVis(h.object));
+  const idOf = h => { let o = h.object; while (o && !o.userData?.id) o = o.parent; return o?.userData?.id || null; };
+  if (!hits.length) return null;
+  const h = hits[0];
+  // 책상 몸통의 앞면(세로면)을 눌렀는데 바로 뒤에 서랍이 있으면 서랍으로 (위판처럼 누운 면은 그대로 막음)
+  if (h.object.userData.deskBody && h.face) {
+    const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+    if (Math.abs(n.y) < .5) { const nx = hits.find(k => k.distance > h.distance && !k.object.userData.deskBody);
+      if (nx && nx.distance - h.distance < 1.6 && idOf(nx)?.startsWith("drawer")) return idOf(nx); }
+  }
+  return idOf(h);
 }
 // 손가락 터치: 정확히 안 맞아도 주변 12px 안에 있으면 눌림
 const NEAR = [[0,0],[12,0],[-12,0],[0,12],[0,-12],[9,9],[-9,9],[9,-9],[-9,-9]];
@@ -1426,14 +1468,11 @@ addEventListener("orientationchange", () => setTimeout(resize, 300)); resize();
 function loop(t){
   sm.x += (sm.tx - sm.x) * .05; sm.y += (sm.ty - sm.y) * .05;
   curPos.lerp(tgtPos, .06); curLook.lerp(tgtLook, .07);
-  if (diaryParts.closed) { const op = mode === "diary", D = diaryParts;
-    if (op && D.openG.parent !== D.g) { D.g.add(D.openG); D.g.remove(D.closed); }
-    if (!op && D.closed.parent !== D.g) { D.g.add(D.closed); D.g.remove(D.openG); } }
   { const m = photoMat.userData.mix; m.value += ((mode === "frame" ? 1 : 0) - m.value) * .05; }
   if (lampParts) { const L = lampParts; L.lv ??= 1;
     const k = anim.lamp ? (t - anim.lamp) / 1000 : 9, flick = L.on && k < .25 ? (k < .06 || (k > .1 && k < .14) ? .25 : 1) : 1;   // 켤 때 살짝 깜빡
     L.lv += ((L.on ? 1 : 0) * flick - L.lv) * (L.on ? .5 : .25);
-    L.beam.material.opacity = .38 * L.lv; L.pool.material.opacity = .45 * L.lv; L.beam.visible = L.pool.visible = L.lv > .02;
+    L.beam.material.opacity = .38 * L.lv; L.pool.material.opacity = .45 * L.lv; L.pool.visible = L.lv > .02; L.beam.visible = L.pool.visible && mode !== "frame" && mode !== "diary";
     L.bulb.material.color.set(P.light).lerp(new THREE.Color(P.glow), L.lv); }
   { const k = anim.mug ? (t - anim.mug) / 1000 : 9, g = slots.mug;   // 컵: 달그락 흔들림
     if (g) { const a = k < 1 ? Math.exp(-k * 6) : 0; g.rotation.z = .14 * Math.sin(k * 34) * a; g.rotation.x = .06 * Math.sin(k * 27 + 1) * a; } }
