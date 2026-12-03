@@ -7,7 +7,7 @@
 <meta name="description" content="SBS 예능 PD 최보필의 책상">
 <link rel="preload" href="fonts/ms_sans_serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="preload" href="fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">
 { "imports": {
@@ -20,6 +20,7 @@
   @font-face{font-family:"W98";font-weight:400;font-display:swap;src:url(fonts/ms_sans_serif.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193}
   @font-face{font-family:"W98";font-weight:700;font-display:swap;src:url(fonts/ms_sans_serif_bold.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193}
   @font-face{font-family:"W98";font-weight:400;font-display:swap;src:url(fonts/Galmuri11.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+AC00-D7A3,U+FF00-FFEF,U+25A0-25FF,U+2660-2667}
+  @font-face{font-family:"G11";font-weight:400;font-display:swap;src:url(fonts/Galmuri11.woff2) format("woff2")}
   @font-face{font-family:"W98";font-weight:700;font-display:swap;src:url(fonts/Galmuri11-Bold.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+AC00-D7A3,U+FF00-FFEF,U+25A0-25FF,U+2660-2667}
   :root{--blue:#3651d4;--deep:#1b2766;--ivory:#efebe2;--paper:#f6f3ec;--accent:#ffd84a;
         --retro:"W98",monospace;--serif:var(--retro);--mono:var(--retro);--sans:var(--retro);--pixel:var(--retro)}
@@ -38,7 +39,7 @@
   header > *{pointer-events:auto}
   .who b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1}
   .who span{opacity:.75}
-  .who .intro{margin-top:14px;font-size:11.5px;line-height:1.75;opacity:.72;max-width:300px}
+  .who .intro{font-family:"G11",var(--retro);margin-top:14px;font-size:11.5px;line-height:1.75;opacity:.72;max-width:300px}
   header nav{display:flex;gap:22px}
   header nav a{cursor:pointer;text-transform:none;border-bottom:1px solid transparent}
   header nav a:hover{border-color:var(--ivory)}
@@ -112,7 +113,9 @@
   .xbtn.go{background:var(--blue);color:var(--paper)}
 
   /* About me = 메모장 */
-  .bio{font-family:var(--retro);font-size:15.5px;line-height:1.65;color:#1d2240}
+  /* 영어 소개: 타자기·터미널 느낌은 살리고 읽기 쉬운 고정폭 글꼴 */
+  .bio{font-family:"IBM Plex Mono","Courier New",monospace;font-size:14px;line-height:1.75;color:#1d2240;letter-spacing:-.005em}
+  .bio i{font-style:italic}
   .bio h1{font-family:var(--pixel);font-size:26px;letter-spacing:.04em;color:var(--deep)}
   .bio .dek{font-style:normal;margin:4px 0 14px;color:#4a5080}
   .bio p{margin:0 0 .8em}
@@ -124,7 +127,8 @@
   /* 실행 파일 */
   .load{padding:24px 6px}
   .bar{height:18px;border:1.5px solid var(--deep);padding:2px;margin-top:10px;display:flex;gap:2px;overflow:hidden}
-  .bar i{width:12px;flex:none;background:var(--blue);animation:fill .05s both}
+  .bar i{flex:1;background:transparent}
+  .bar i.on{background:var(--blue)}
   .prog h2{font-family:var(--pixel);font-size:28px;margin:4px 0 2px}
   .prog .meta{opacity:.75}
   .prog .poster{margin:14px 0;height:150px;border:1.5px solid var(--deep);display:flex;align-items:center;justify-content:center;
@@ -160,7 +164,7 @@
   .about .txtcol{flex:1;min-width:0}
   .kid{flex:none;width:210px;position:sticky;top:0;background:var(--paper);border:1.5px solid var(--deep);box-shadow:4px 4px 0 var(--deep);padding:8px 8px 6px;transform:rotate(-1.5deg)}
   .kid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;filter:url(#duo) contrast(1.05);image-rendering:auto}
-  .kid figcaption{font-size:11px;margin-top:6px;opacity:.75;text-align:center}
+  .kid figcaption{font-family:"G11",var(--retro);font-size:12px;margin-top:6px;opacity:.75;text-align:center}
   /* 나무위키 = 옛날 홈페이지 배너 버튼 */
   .namu{display:inline-flex;align-items:center;gap:10px;position:relative;padding:6px 16px 6px 8px;text-decoration:none;color:var(--paper);
         background:var(--blue) radial-gradient(rgba(255,255,255,.22) 1px,transparent 1px) 0 0/4px 4px;
@@ -234,6 +238,8 @@
   .bigbtn:hover{background:#ffe680}
   .bigbtn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--deep)}
 
+  .inv .mindp{margin-top:10px;line-height:1.7}
+  .inv .invt{font-family:"G11",var(--retro);font-size:19px;margin-bottom:2px;color:var(--deep)}
   /* 작업표시줄 */
   .task{position:absolute;left:0;right:0;bottom:0;height:40px;z-index:45;display:flex;align-items:center;gap:8px;padding:0 8px;background:var(--paper);border-top:2px solid var(--deep)}
   .task .start{display:flex;align-items:center;gap:6px;font-family:var(--pixel);font-size:13px;padding:5px 12px;border:1.5px solid var(--deep);box-shadow:2px 2px 0 var(--deep);background:var(--paper);color:var(--deep);cursor:pointer}
@@ -270,7 +276,7 @@
 
 <header>
   <div class="who"><b>Bopil Choi</b><span class="mono">TV Producer — SBS</span>
-    <p class="intro">30대 후반입니다.<br>컴퓨터공학 전공했습니다.<br>지금은 예능 프로그램 만듭니다.<br>12년 일했는데 조금 심심해 졌습니다.<br>그래서 뭐라도 해보려고 만들었습니다.<br>최대한 자주 업데이트 할테니 종종 들여다봐주세요.<br>AI 미쳤습니다.</p></div>
+    <p class="intro">30대 후반입니다.<br>컴퓨터공학 전공했습니다.<br>지금은 예능 프로그램 만듭니다.<br>12년 일했는데 조금 심심해 졌습니다.<br>그래서 뭐라도 해보려고 만들었습니다.<br>AI 미쳤습니다.</p></div>
   <nav class="mono" id="nav"></nav>
 </header>
 <div id="tip" class="mono"></div>
@@ -345,9 +351,8 @@ const TV = [
   { file:"수학없는 수학여행.exe", title:"수학없는 수학여행", logo:"img/logo_suhak.png", period:"2023년 초", episodes:"총 10회",
     notes:["2023년 초 방영된 10부작 여행 버라이어티",
            "일단 코로나 때문에 못 해본 해외촬영의 한을 풀고 싶었음",
-           "제작비 안에서는 일본만 가능했음",
            "젊은 버라이어티를 만들겠다는 혼자만의 다짐이 있었음",
-           "평소 좋아하던 아티스트 동생들이랑 이용진, 양세찬이라는 두 내 최애 개그맨이 함께 해서 더할 나위 없이 좋았음",
+           "평소 좋아하던 아티스트 동생들이랑 이용진, 양세찬이라는 두 최애 개그맨이 함께 해서 더할 나위 없이 좋았음",
            "촬영 분위기 대박임. 남자 여섯이서 너무 친해져서 뭐 하나 버릴 씬 없을 정도로 밀도 높았고 서로 너무 정들어서 한국 돌아와서 며칠간 앓이를 함",
            "제작진 분위기도 좋고 다 좋았는데 돌아보면 조금 더 새로운 형식으로 구성을 하고 편집도 새롭게 했었어야 했는데 너무 전에 하던 방식 그대로 해버린게 아쉬움",
            "조금 더 풀어놓고 날 것의 장면들을 많이 연출하지 못한 점과 아예 이들을 관찰하는 시선에서 찍었으면 어땠을까 싶음. 그정도로 케미는 너무 좋았기에",
@@ -377,8 +382,9 @@ const SOFT = [
     features:["프로그램 총 듀레이션을 쉽게 계산","간단한 html 프로그램","매우 사용이 간편합니다","누구나 사용 가능합니다"],
     download:"bonbang-calculator.html" },
 ];
-const INVEST = { date:"2026.11.30", weather:"img/stormy 42.gif", sectors:"반도체 / 증권 / 지수 레버리지",
-                 mind:"조금만 반등하면 반도체 털고 만다.", last:"그러니깐 한번만 살려주세요." };
+const INVEST = { title:"나의 주식 계좌 현황", date:"2026.11.30", weather:"img/stormy 42.gif",
+                 sectors:"반도체 60% / 금융 10% / 지수 레버리지 30%",
+                 mind:"반도체 조금만 반등하면... 본절만 오면 내가 팔고 만다", last:"그러니까 한 번만 살려주세요..." };
 const FAVORITES = [];   // 예: { name:"햄버거", icon:"star", link:"" }
 const CONTACT = [
   { name:"E-Mail",    icon:"mail",  email:EMAIL },
@@ -445,7 +451,9 @@ function tex(w, h, draw){ const c = document.createElement("canvas"); c.width = 
 
 const objects = {};
 let monitor = null, screenMat = null, lampParts = null, frameParts = null, diaryParts = null;          // 클릭 가능한 것들
-function clickable(id, g, extra = {}){ g.userData = { id, baseX:g.position.x, baseY:g.position.y, baseZ:g.position.z, ...extra }; objects[id] = g; }
+// 같은 이름(예: 본체+모니터 = pc)이 여러 개여도 덮어쓰지 않고 모두 등록
+function clickable(id, g, extra = {}){ g.userData = { id, baseX:g.position.x, baseY:g.position.y, baseZ:g.position.z, ...extra };
+  let k = id, n = 2; while (objects[k] && objects[k] !== g) k = id + "#" + n++; objects[k] = g; }
 
 /* ── 바닥 ── */
 const ground = mesh(new THREE.CircleGeometry(11, 96), MAT, 0); ground.rotation.x = -Math.PI/2; scene.add(ground);
@@ -682,7 +690,7 @@ async function loadModels(){
   const list = Object.entries(MODELS).filter(([k, p]) => p && !SPECIAL.includes(k));
   const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
   if (MODELS.frame) loadFrame(GLTFLoader).catch(e => console.warn("액자 모델을 불러오지 못했어요:", e));
-  loadDeskSet(GLTFLoader);
+  loadDeskSet(GLTFLoader).then(() => setTimeout(() => setZoom(zoom), 50));
   const loader = new GLTFLoader();
   for (const [key, path] of list) {
     try {
@@ -754,7 +762,7 @@ const SFX = {
 
 /* ══════════ 카메라 ══════════ */
 const HOME = { pos:new THREE.Vector3(4.2, 9.5, 15.5), look:new THREE.Vector3(.2, 2.3, 0) };
-const curPos = HOME.pos.clone().add(new THREE.Vector3(2, 4, 8)), curLook = HOME.look.clone();
+const curPos = HOME.pos.clone().add(new THREE.Vector3(4, 8, 16)), curLook = HOME.look.clone();
 let tgtPos = HOME.pos.clone(), tgtLook = HOME.look.clone(), panX = 0;
 const sm = { x:0, y:0, tx:0, ty:0 };
 let photoTarget = 0;
@@ -1092,11 +1100,13 @@ const BIO = `<div class="bio"><h1>BOPIL CHOI</h1><div class="dek">The Man. The M
   <span class="ico">${ICON.tree}</span><span class="txt"><b>NAMU WIKI</b><small>Click here to read more ▶▶</small></span><span class="new">NEW!</span></a>
 <div class="bv">★ best viewed in 800×600 ★</div></div>`;
 const ABOUT = () => `<div class="about"><figure class="kid"><img src="${encodeURI(ABOUT_PHOTO)}" alt="">
-  <figcaption>fig.1 — Seosan, c. 1990</figcaption></figure><div class="txtcol">${BIO}</div></div>`;
+  <figcaption>아마 2살? 3살?</figcaption></figure><div class="txtcol">${BIO}</div></div>`;
 
 // 폴더 속 1, 2, 3 … 번 사진을 없는 번호가 나올 때까지 찾기 (한 번 찾으면 기억)
 const mediaCache = {};
-const exists = src => new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = src; });
+// 파일이 있는지만 가볍게 확인 (사진을 통째로 받지 않음). 안 되면 이미지로 확인
+const exists = src => fetch(src, { method:"HEAD", cache:"no-cache" }).then(r => r.ok)
+  .catch(() => new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = src; }));
 async function findPhotos(folder){
   const list = [];
   for (let i = 1; i <= 99; i++) {
@@ -1186,14 +1196,16 @@ function OPEN(key){
   if (k === "fav")     return win("fav", { title:"Favorites", icon:"folderFav", w:380, html:FAVORITES.length ? files(FAVORITES.map((f, i) => ({ name:f.name, icon:f.icon || "star", open:"favlink:" + i }))) : `<div class="empty">이 폴더는 비어 있습니다.<br>곧 채워집니다.</div>`, status:`<span>${FAVORITES.length}개 개체</span><span></span>` });
   if (k === "contact") return win("contact", { title:"Contact", icon:"folderCt", w:470, html:files(CONTACT.map((c, i) => ({ name:c.name, icon:c.icon, open:"ct:" + i }))), status:`<span>${CONTACT.length}개 개체</span><span>${EMAIL}</span>` });
   if (k === "invest")  return win("invest", { title:"Investing — Weather.exe", icon:"chart", w:440, cls:"inv",
-    html:`<div class="inv"><div class="date">${INVEST.date}</div><img src="${encodeURI(INVEST.weather)}" alt="">
-      <ul><li><b>주요 투자 섹터:</b> ${INVEST.sectors}</li><li><b>지금 투자 마인드:</b> ${INVEST.mind}</li></ul><p class="last"><b>${INVEST.last}</b></p></div>`, status:"<span>⛈ Severe weather</span><span>Portfolio</span>" });
+    html:`<div class="inv"><h2 class="invt">${INVEST.title}</h2><div class="date">${INVEST.date}</div><img src="${encodeURI(INVEST.weather)}" alt="">
+      <ul><li><b>주요 섹터:</b> ${INVEST.sectors}</li></ul><p class="mindp">${INVEST.mind}<br>${INVEST.last}</p></div>`, status:"<span>⛈ Severe weather</span><span>Portfolio</span>" });
   if (k === "prog") { const t = TV[+arg], id = "prog" + arg;
     const mediaP = loadMedia(t);
-    const w_ = win(id, { title:t.file, icon:"exe", w:t.photos || t.videos ? 900 : 480, html:`<div class="load">${esc(t.file)} 실행 중...<div class="bar"></div></div>` });
+    const w_ = win(id, { title:t.file, icon:"exe", w:t.photos || t.videos ? 900 : 480, html:`<div class="load">${esc(t.file)} 실행 중...<div class="bar">${"<i></i>".repeat(20)}</div></div>` });
     const bar = w_.el.querySelector(".bar"); let n = 0;
-    const iv = setInterval(async () => { bar.insertAdjacentHTML("beforeend", "<i></i>"); if (++n > 18) { clearInterval(iv);
-      const media = await mediaP; if (!w_.el.isConnected) return;
+    const cells = bar.children;
+    const iv = setInterval(async () => { cells[n]?.classList.add("on"); if (++n >= cells.length) { clearInterval(iv);
+      // 칸이 끝까지 다 찬 걸 잠깐 보여주고, 사진 목록까지 준비되면 실행
+      const [media] = await Promise.all([mediaP, new Promise(r => setTimeout(r, 300))]); if (!w_.el.isConnected) return;
       if (!media.length) w_.el.style.width = Math.min(480, osDesk.clientWidth - 16) + "px";
       w_.el.querySelector(".wc").innerHTML = `<div class="prog"><div class="logo"><img src="${t.logo}" alt="${esc(t.title)}"></div>
         <div class="pcols"><div class="ptext">
@@ -1272,10 +1284,13 @@ document.getElementById("osCredits").onclick = () => credits.classList.toggle("o
 document.getElementById("creditsX").onclick = () => credits.classList.remove("on");
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tip = document.getElementById("tip");
+// 화면에 실제로 보이는 맨 앞 물체를 고름 (책상 위판 뒤에 숨은 서랍이 눌리지 않게)
+const isVis = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 function pick1(x, y){
-  ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects(Object.values(objects), true).find(h => h.object.isMesh);
-  if (!hit) return null; let o = hit.object; while (o && !o.userData.id) o = o.parent; return o?.userData.id || null;
+  const r = canvas.getBoundingClientRect();
+  ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(scene.children, true).find(h => h.object.isMesh && isVis(h.object));
+  if (!hit) return null; let o = hit.object; while (o && !o.userData?.id) o = o.parent; return o?.userData?.id || null;
 }
 // 손가락 터치: 정확히 안 맞아도 주변 12px 안에 있으면 눌림
 const NEAR = [[0,0],[12,0],[-12,0],[0,12],[0,-12],[9,9],[-9,9],[9,-9],[-9,-9]];
@@ -1292,33 +1307,78 @@ addEventListener("pointermove", e => {
   else tip.style.opacity = 0;
 });
 let down = null, panStart = 0;
-canvas.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; panStart = panX; });
+// 줌: 마우스 휠 / 두 손가락 벌리기
+const touches = new Map(); let pinch0 = 0, zoom0 = 0;
+canvas.addEventListener("wheel", e => { if (mode !== "desk") return; e.preventDefault();
+  setZoom(zoom - e.deltaY * (e.deltaMode ? .05 : .0014)); }, { passive:false });
+canvas.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; panStart = panX;
+  touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = zoom; down = null; } });
+const endTouch = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch0 = 0; };
+canvas.addEventListener("pointercancel", endTouch);
 canvas.addEventListener("pointermove", e => {
+  if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch0 && touches.size === 2 && mode === "desk") { const [a, b] = [...touches.values()];
+    setZoom(zoom0 + (Math.hypot(a[0] - b[0], a[1] - b[1]) - pinch0) / 260); return; }
   if (!down || mode !== "desk" || innerWidth > 760) return;
   panX = Math.max(-1.6, Math.min(1.6, panStart - (e.clientX - down[0]) / innerWidth * 5));
-  setMobileHome(); tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone();
+  updateHome(); tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone();
 });
 canvas.addEventListener("pointerup", e => {
+  const wasPinch = touches.size >= 2 || pinch0; endTouch(e); if (wasPinch) { down = null; return; }
   const d = down; down = null;
   if (d && mode === "diary" && camera.aspect < .9 && Math.abs(e.clientX - d[0]) > 40) {
     const nx = e.clientX < d[0] ? 1 : 0; if (nx !== diaryPage) { diaryPage = nx; SFX.page(); const p = diaryPose(); tgtPos = p.pos; tgtLook = p.look; } return; }
   const touch = e.pointerType === "touch";
   if (d && (mode === "frame" || mode === "diary") && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 8) { const fx = pick(e.clientX, e.clientY, touch); if (fx !== mode) closeFrame(); return; }
   if (!d || mode !== "desk" || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > (touch ? 14 : 8)) return;
-  const id = pick(e.clientX, e.clientY, touch); if (id) act(id);
+  const id = pick(e.clientX, e.clientY, touch); if (!id) return;
+  // 멀리서 작은 물건(키보드·마우스·서랍·스탠드)을 누르면 먼저 가까이 다가가면서 동작
+  if (zoom < .6 && !["pc", "frame", "diary"].includes(id)) setZoom(1);
+  act(id);
 });
 
 // 폰: 책상 전체(서랍·스탠드·화분까지)가 화면 폭에 들어오도록 거리 계산
-function setMobileHome(){
-  const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-  const d = 3.9 / Math.tan(hfov / 2) + 1.5, dir = new THREE.Vector3(.08, .52, .85).normalize();
-  HOME.look.set(panX * .9, 2.1, .2); HOME.pos.copy(HOME.look).addScaledVector(dir, d); HOME.pos.x = HOME.look.x + .9;
+// 가까운 시점(NEAR) ↔ 멀리서 전체가 보이는 시점(FAR). zoom 0 = 멀리, 1 = 가까이
+let zoom = 0;
+const NEARV = { pos:new THREE.Vector3(), look:new THREE.Vector3() }, FARV = { pos:new THREE.Vector3(), look:new THREE.Vector3() };
+function setZoom(z){ zoom = Math.max(0, Math.min(1, z)); updateHome(); if (mode === "desk") { tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone(); } }
+function setMobileHome(){ updateHome(); }
+// 책상+의자 전체 상자 (스탠드 불빛 제외)
+function sceneBox(){
+  const box = new THREE.Box3(), tmp = new THREE.Box3(); desk.updateMatrixWorld(true);
+  desk.traverse(o => { if (!o.isMesh || !isVis(o) || o === lampParts?.beam || o === lampParts?.pool) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); tmp.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); box.union(tmp); });
+  return box.isEmpty() ? new THREE.Box3(new THREE.Vector3(-3.7, 0, -1.8), new THREE.Vector3(3.7, 5.2, 3.6)) : box;
+}
+// 상자의 8 꼭짓점이 화면 안(여백 포함)에 다 들어오는 가장 가까운 거리
+function fitPose(box, dir, margin){
+  const c = box.getCenter(new THREE.Vector3()), pts = [];
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) pts.push(new THREE.Vector3(x, y, z));
+  const cam = camera.clone(), v = new THREE.Vector3(); let lo = 2, hi = 80;
+  for (let k = 0; k < 30; k++) { const d = (lo + hi) / 2; cam.position.copy(c).addScaledVector(dir, d); cam.lookAt(c); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    const ok = pts.every(p => { v.copy(p).project(cam); return Math.abs(v.x) < margin && Math.abs(v.y) < margin; }); if (ok) hi = d; else lo = d; }
+  return { pos:c.clone().addScaledVector(dir, hi), look:c };
+}
+function updateHome(){
+  const mobile = innerWidth <= 760;
+  if (mobile) { const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+    const d = 3.9 / Math.tan(hfov / 2) + 1.5, dir = new THREE.Vector3(.08, .52, .85).normalize();
+    NEARV.look.set(panX * .9, 2.1, .2); NEARV.pos.copy(NEARV.look).addScaledVector(dir, d); NEARV.pos.x = NEARV.look.x + .9; }
+  else { // 가까이: 책상 위 물건들이 화면에 꽉 차게
+    const top = new THREE.Box3(new THREE.Vector3(-3.6, TOP - .4, -1.7), new THREE.Vector3(3.6, TOP + 2.3, 1.7));
+    const n = fitPose(top, new THREE.Vector3(.32, .62, 1).normalize(), .96); NEARV.pos.copy(n.pos); NEARV.look.copy(n.look); }
+  // 멀리서: 살짝 낮고 비스듬한 각도로, 책상·의자 끝까지 여유 있게
+  const far = fitPose(sceneBox(), new THREE.Vector3(.42, .5, 1).normalize(), mobile ? .8 : .56);
+  if (mobile) { far.pos.x += panX * .9; far.look.x += panX * .9; }
+  FARV.pos.copy(far.pos); FARV.look.copy(far.look);
+  const e = zoom * zoom * (3 - 2 * zoom);
+  HOME.pos.lerpVectors(FARV.pos, NEARV.pos, e); HOME.look.lerpVectors(FARV.look, NEARV.look, e);
 }
 function resize(){
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
-  if (w <= 760) { camera.fov = 40; camera.aspect = w / h; setMobileHome(); }
-  else { camera.fov = 30; HOME.pos.set(4.2, 9.5, 15.5); HOME.look.set(.2, 2.3, 0); }
-  camera.updateProjectionMatrix();
+  camera.fov = w <= 760 ? 40 : 30; camera.aspect = w / h;
+  camera.updateProjectionMatrix(); updateHome();
   if (mode === "os") { const f = screenPose(); tgtPos = f.pos; tgtLook = f.look; }
   else if (mode === "frame") { const f = framePose(); tgtPos = f.pos; tgtLook = f.look; }
   else if (mode === "diary") { const f = diaryPose(); tgtPos = f.pos; tgtLook = f.look; }
@@ -1343,8 +1403,8 @@ function loop(t){
     const b = k < .08 ? .2 : k < .3 ? 1 + 1.6 * (1 - (k - .08) / .22) : 1; screenMat.color.setScalar(b); }
   const sway = mode === "desk" ? .6 : 0;
   camera.position.set(curPos.x + sm.x * sway, curPos.y - sm.y * sway * .5, curPos.z); camera.lookAt(curLook);
-  for (const [id, o] of Object.entries(objects)) {
-    const u = o.userData, hov = id === hovered && mode === "desk";
+  for (const o of Object.values(objects)) {
+    const u = o.userData, id = u.id, hov = id === hovered && mode === "desk";
     if (u.drawer) { const z = u.baseZ + (u.open ? 1.15 : hov ? .18 : 0) * (u.k || 1); o.position.z += (z - o.position.z) * .12; continue; }
     let y = u.baseY + (hov && id !== "keyboard" && id !== "mouse" ? .1 : 0);
     if (id === "mouse") { const k = anim.mouse ? (t - anim.mouse) / 1000 : 9;   // 마우스: 살짝 밀었다 돌아옴
