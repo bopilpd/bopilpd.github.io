@@ -1,0 +1,9 @@
+# 터미널(wrangler)로 배포할 때만 쓰는 설정. 대시보드에서 붙여넣기로 할 거면 필요 없음.
+name = "bopil-guestbook"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bopil-guestbook"
+database_id = "여기에-D1-데이터베이스-ID"

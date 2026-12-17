@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>방명록 관리</title>
+<style>
+  @font-face{font-family:"G11";src:url(fonts/Galmuri11.woff2) format("woff2")}
+  @font-face{font-family:"G11";font-weight:700;src:url(fonts/Galmuri11-Bold.woff2) format("woff2")}
+  :root{--blue:#3651d4;--deep:#1b2766;--paper:#f6f3ec;--accent:#ffd84a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"G11",monospace;background:var(--blue);color:var(--deep);min-height:100vh;padding:40px 16px;font-size:13px}
+  .box{max-width:640px;margin:0 auto;background:var(--paper);border:2px solid var(--deep);box-shadow:6px 6px 0 var(--deep);border-radius:6px;padding:22px}
+  h1{font-size:20px;margin-bottom:4px} .sub{opacity:.65;margin-bottom:18px}
+  input{font-family:inherit;font-size:15px;padding:8px 10px;border:1.5px solid var(--deep);background:#fff;color:var(--deep);outline:none}
+  button{font-family:inherit;font-size:12px;padding:7px 14px;border:1.5px solid var(--deep);background:var(--paper);color:var(--deep);box-shadow:3px 3px 0 var(--deep);cursor:pointer}
+  button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--deep)}
+  button.go{background:var(--blue);color:var(--paper)} button.warn{background:#fff0ee}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .err{color:#b3261e;min-height:18px;margin-top:8px}
+  h2{font-size:14px;margin:22px 0 10px;padding-top:16px;border-top:1.5px dashed var(--deep);display:flex;justify-content:space-between;align-items:center}
+  .sw{display:flex;border:1.5px solid var(--deep);width:max-content;box-shadow:3px 3px 0 var(--deep)}
+  .sw button{box-shadow:none;border:0;padding:9px 16px} .sw button + button{border-left:1.5px solid var(--deep)}
+  .sw button.on{background:var(--deep);color:var(--paper)}
+  .hint{margin-top:10px;opacity:.7;line-height:1.6}
+  .n{display:flex;gap:12px;align-items:flex-start;padding:10px;border:1.5px solid var(--deep);margin-bottom:8px;background:#fff}
+  .n.pending{background:#fff8d6}
+  .n .t{flex:1;min-width:0} .n .b{font-size:15px;word-break:keep-all;overflow-wrap:anywhere;margin-bottom:4px} .n .m{font-size:11px;opacity:.65}
+  .n .a{display:flex;gap:6px;flex:none}
+  .tag{display:inline-block;font-size:10px;padding:1px 5px;border:1px solid var(--deep);background:var(--accent);margin-right:6px}
+  .empty{opacity:.6;padding:8px 0}
+  #main{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>방명록 관리</h1>
+  <p class="sub">마스터 비밀번호로 들어갑니다. (이 주소는 어디에도 링크돼 있지 않아요)</p>
+  <form id="login" class="row"><input id="pw" type="password" placeholder="마스터 비밀번호" autocomplete="current-password"><button class="go">들어가기</button></form>
+  <div class="err" id="err"></div>
+
+  <div id="main">
+    <h2>공개 방식</h2>
+    <div class="sw"><button data-mode="open">바로 공개</button><button data-mode="approval">승인 후 공개</button></div>
+    <p class="hint">바로 공개: 쓰자마자 서랍에 보여요 (필터는 그대로 작동).<br>승인 후 공개: 아래 '대기 중'에서 승인한 메모만 보여요. 이상한 글이 몰릴 때 켜두세요.</p>
+
+    <h2><span>대기 중 <span id="pc"></span></span><button id="approveAll">모두 승인</button></h2>
+    <div id="pending"></div>
+
+    <h2><span>공개된 메모 <span id="ac"></span></span><button id="refresh">새로고침</button></h2>
+    <div id="list"></div>
+  </div>
+</div>
+<script type="module">
+import { GUESTBOOK_API } from "./guestbook.config.js";
+const $ = id => document.getElementById(id);
+let master = "";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const when = ms => new Date(ms).toLocaleString("ko-KR", { dateStyle:"short", timeStyle:"short" });
+
+async function admin(action, extra = {}){
+  if (!GUESTBOOK_API) throw new Error("guestbook.config.js 에 GUESTBOOK_API 주소를 먼저 넣어주세요.");
+  let r; try { r = await fetch(GUESTBOOK_API.replace(/\/+$/, "") + "/admin", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ password:master, action, ...extra }) }); }
+  catch { throw new Error("서버에 연결할 수 없어요."); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error(d.error || "실패했어요.");
+  return d;
+}
+function render(d){
+  document.querySelectorAll(".sw button").forEach(b => b.classList.toggle("on", b.dataset.mode === d.mode));
+  const pend = d.notes.filter(n => n.status === "pending"), pub = d.notes.filter(n => n.status !== "pending");
+  $("pc").textContent = `(${pend.length})`; $("ac").textContent = `(${pub.length})`;
+  $("approveAll").style.display = pend.length ? "" : "none";
+  const card = (n, p) => `<div class="n${p ? " pending" : ""}" data-id="${n.id}"><div class="t"><div class="b">${p ? '<span class="tag">대기</span>' : ""}${esc(n.body)}</div><div class="m">${esc(n.name)} · ${when(n.created_at)} · #${n.id}</div></div>
+    <div class="a">${p ? '<button class="go" data-act="approve">승인</button>' : ""}<button class="warn" data-act="delete">삭제</button></div></div>`;
+  $("pending").innerHTML = pend.map(n => card(n, true)).join("") || '<p class="empty">대기 중인 메모가 없어요.</p>';
+  $("list").innerHTML = pub.map(n => card(n, false)).join("") || '<p class="empty">아직 메모가 없어요.</p>';
+}
+async function run(action, extra){ $("err").textContent = ""; try { render(await admin(action, extra)); } catch (e) { $("err").textContent = e.message; } }
+
+$("login").onsubmit = async e => { e.preventDefault(); master = $("pw").value; $("err").textContent = "";
+  try { render(await admin("list")); $("login").style.display = "none"; $("main").style.display = "block"; }
+  catch (x) { $("err").textContent = x.message; } };
+document.querySelectorAll(".sw button").forEach(b => b.onclick = () => run("mode", { mode:b.dataset.mode }));
+$("approveAll").onclick = () => run("approveAll");
+$("refresh").onclick = () => run("list");
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const id = +b.closest(".n").dataset.id;
+  if (b.dataset.act === "delete" && !confirm("이 메모를 지울까요? 되돌릴 수 없어요.")) return;
+  run(b.dataset.act, { id });
+});
+</script>
+</body>
+</html>

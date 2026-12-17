@@ -261,7 +261,57 @@
   .task .open span{font-size:11px;padding:4px 10px;border:1.5px solid var(--deep);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
   .task .tray{display:flex;gap:10px;align-items:center;padding:4px 10px;border:1.5px solid var(--deep);font-size:12px}
 
+  /* ══════════ 방명록 (포스트잇) ══════════ */
+  #gbForm{position:fixed;inset:0;z-index:58;display:none;align-items:center;justify-content:center;background:rgba(27,39,102,.28)}
+  #gbForm.on{display:flex}
+  #gbForm .sheet{position:relative;width:min(380px,calc(100% - 36px));background:var(--accent);color:var(--deep);padding:22px 22px 18px;
+                 border:2px solid var(--deep);box-shadow:7px 7px 0 var(--deep);transform:rotate(-1.2deg);animation:gbIn .22s ease-out}
+  #gbForm .sheet::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:rgba(27,39,102,.08);border-bottom:1.5px dashed rgba(27,39,102,.35)}
+  @keyframes gbIn{from{transform:rotate(-6deg) translateY(30px) scale(.92);opacity:0}}
+  #gbForm h3{font-size:17px;margin:6px 0 2px;display:flex;justify-content:space-between;align-items:baseline}
+  #gbForm h3 span{cursor:pointer;font-size:14px}
+  #gbForm .sub{font-size:11.5px;opacity:.7;margin-bottom:12px}
+  #gbForm label{display:block;font-size:12px;margin:10px 0 4px}
+  #gbForm label small{opacity:.6}
+  #gbForm input,#gbForm textarea{width:100%;font-family:var(--retro);font-size:16px;color:var(--deep);background:#fff8d6;border:1.5px solid var(--deep);padding:7px 9px;outline:none;border-radius:0}
+  #gbForm textarea{font-family:"Nanum Pen Script","G11",var(--retro);font-size:24px;line-height:1.2;height:78px;resize:none}
+  #gbForm input:focus,#gbForm textarea:focus{background:#fff;box-shadow:3px 3px 0 var(--deep)}
+  #gbForm .row{display:flex;gap:10px} #gbForm .row > div{flex:1;min-width:0}
+  #gbForm .cnt{text-align:right;font-size:11px;opacity:.6;margin-top:3px}
+  #gbForm .err{min-height:18px;font-size:12px;color:#b3261e;margin-top:6px;line-height:1.4}
+  #gbForm .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+  #gbForm .btns .xbtn[disabled]{opacity:.5;cursor:default}
+  #gbTs:empty{display:none} #gbTs{margin-top:8px}
+  #gbPanel{position:fixed;right:24px;top:96px;bottom:70px;z-index:35;width:min(380px,calc(100% - 48px));display:none;flex-direction:column;
+           background:var(--paper);color:var(--deep);border:2px solid var(--deep);box-shadow:6px 6px 0 var(--deep);border-radius:6px;animation:pop .18s ease-out}
+  #gbPanel.on{display:flex}
+  #gbPanel .wc{padding:14px 14px 16px}
+  #gbPanel .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font-size:12px}
+  #gbPanel .msg{margin:-2px 0 12px;padding:7px 9px;border:1.5px dashed var(--deep);font-size:12px;line-height:1.5;display:none}
+  #gbPanel .msg.on{display:block}
+  .gbgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+  .gbn{position:relative;background:var(--accent);padding:12px 10px 8px;min-height:118px;display:flex;flex-direction:column;border:1.5px solid var(--deep);box-shadow:3px 3px 0 rgba(27,39,102,.55);transition:transform .25s,opacity .3s}
+  .gbn:nth-child(4n+1){transform:rotate(-1.6deg)} .gbn:nth-child(4n+2){transform:rotate(1.2deg)} .gbn:nth-child(4n+3){transform:rotate(.8deg)} .gbn:nth-child(4n){transform:rotate(-.9deg)}
+  .gbn.new{animation:gbNew 1.4s ease-out}
+  @keyframes gbNew{0%{box-shadow:0 0 0 6px #fff,3px 3px 0 rgba(27,39,102,.55)}100%{box-shadow:0 0 0 0 #fff,3px 3px 0 rgba(27,39,102,.55)}}
+  .gbn.gone{opacity:0;transform:scale(.8) rotate(8deg)}
+  .gbn p{flex:1;font-family:"Nanum Pen Script","G11",var(--retro);font-size:22px;line-height:1.1;word-break:keep-all;overflow-wrap:anywhere;color:var(--deep)}
+  .gbn .by{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;font-size:10.5px;margin-top:6px;opacity:.8}
+  .gbn .by b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gbn .del{cursor:pointer;text-decoration:underline;flex:none}
+  .gbn .delf{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+  .gbn .delf input{width:100%;font-family:var(--retro);font-size:14px;border:1.5px solid var(--deep);background:#fff8d6;padding:4px 6px;color:var(--deep);outline:none}
+  .gbn .delf div{display:flex;gap:5px} .gbn .delf button{flex:1;font-family:var(--retro);font-size:11px;padding:4px 0;border:1.5px solid var(--deep);background:var(--paper);color:var(--deep);cursor:pointer}
+  .gbn .delf button.ok{background:var(--deep);color:var(--paper)}
+  .gbn .delf .e{font-size:10.5px;color:#b3261e;min-height:13px}
+  #gbToast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%) translateY(10px);z-index:59;background:var(--deep);color:var(--ivory);padding:9px 14px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+  #gbToast.on{opacity:1;transform:translateX(-50%)}
+  body.ingb header, body.ingb .foot{opacity:0;pointer-events:none}
+
   @media (max-width:760px){
+    #gbPanel{left:10px;right:10px;width:auto;top:auto;bottom:12px;height:46%}
+    #gbPanel .gbgrid{gap:12px 10px}
+    #gbForm{align-items:flex-start;padding-top:12vh}
     header{padding:18px} header nav{display:none}   /* 폰: 메뉴 숨김 (모니터 속 아이콘으로 이동) */ .who b{font-size:26px} .who .intro{font-size:10px;line-height:1.65;margin-top:10px;max-width:62vw}
     .foot{padding:16px 18px} .foot .air{display:none}
     #credits{right:12px;bottom:52px;width:calc(100% - 24px)}
@@ -296,6 +346,33 @@
 
 <div id="frameUI"></div>
 
+<!-- 방명록: 포스트잇 작성창 / 서랍 속 메모 / 알림 -->
+<div id="gbForm" role="dialog" aria-label="방명록 남기기">
+  <form class="sheet" autocomplete="off">
+    <h3>한 줄 남기기 <span id="gbX" aria-label="닫기">✕</span></h3>
+    <p class="sub">남긴 메모는 책상 서랍에 차곡차곡 쌓여요.</p>
+    <div class="row">
+      <div><label for="gbName">이름 <small>(안 써도 돼요)</small></label><input id="gbName" maxlength="12" placeholder="익명"></div>
+      <div><label for="gbPw">비밀번호 <small>(지울 때)</small></label><input id="gbPw" type="password" maxlength="32" placeholder="4자 이상" autocomplete="new-password"></div>
+    </div>
+    <label for="gbBody">내용</label>
+    <textarea id="gbBody" maxlength="60" placeholder="한 줄 남겨주세요"></textarea>
+    <div class="cnt"><span id="gbCnt">0</span> / 60</div>
+    <div id="gbTs"></div>
+    <div class="err" id="gbErr"></div>
+    <div class="btns"><button type="button" class="xbtn" id="gbCancel">취소</button><button type="submit" class="xbtn go" id="gbSave">저장</button></div>
+  </form>
+</div>
+<div id="gbPanel">
+  <div class="tb"><div class="dots"><b class="x" id="gbPanelX" title="서랍 닫기"></b></div><div class="t">방명록 서랍</div></div>
+  <div class="wc">
+    <div class="top"><span id="gbCount"></span><button class="xbtn go" id="gbWrite">＋ 한 줄 남기기</button></div>
+    <div class="msg" id="gbMsg"></div>
+    <div class="gbgrid" id="gbList"></div>
+  </div>
+</div>
+<div id="gbToast"></div>
+
 <div id="os">
   <svg width="0" height="0" style="position:absolute"><filter id="duo" color-interpolation-filters="sRGB">
     <feColorMatrix type="saturate" values="0"/>
@@ -308,6 +385,7 @@
 
 <script type="module">
 import * as THREE from "three";
+import { GUESTBOOK_API, TURNSTILE_SITEKEY } from "./guestbook.config.js";   // 방명록 서버 주소는 이 파일에서
 
 /* ============================================================
    ✏️ 내용 수정은 여기서
@@ -320,6 +398,9 @@ const P = { bg:"#3651d4", shadow:"#3a52c9", light:"#efebe2", line:"#1b2766", bea
 // 일기장 (맨 위가 가장 최근)
 // 서랍 속 헤드폰: 누르면 이 음악으로
 const HEADPHONE_DRAWER = "drawer2";
+// 방명록: 책상 위 포스트잇을 누르면 작성 → 이 서랍에 쌓임 (drawer0 = 왼쪽 위)
+const GUESTBOOK_DRAWER = "drawer0";
+const GUESTBOOK_POS = { x:-1.2, z:.78 };   // 포스트잇 더미 자리 (책상 위)
 const HEADPHONE_LINK = "https://www.youtube.com/watch?v=iHEmuO23UIQ&list=RDiHEmuO23UIQ&start_radio=1";
 const DIARY = [
   { title:"<월간 일기>", date:"2026년 12월",
@@ -334,7 +415,7 @@ const FAMILY = [
 const ABOUT_PHOTO = "img/who.jpg";
 
 // 외부 3D 모델 + 라이선스
-const MODELS = { chair:"models/chair.glb", frame:"models/frame.glb", desk:"models/desk.glb", keyboard:"models/keyboard.glb", mouse:"models/mouse.glb", mug:"models/mug.glb", notebook:"models/notebook.glb", headphones:"models/headphones.glb", lamp:"", plant:"models/plant.glb" };
+const MODELS = { chair:"models/chair.glb", frame:"models/frame.glb", desk:"models/desk.glb", keyboard:"models/keyboard.glb", mouse:"models/mouse.glb", mug:"models/mug.glb", notebook:"models/notebook.glb", headphones:"models/headphones.glb", lamp:"", plant:"models/plant.glb", postit:"models/postit.glb", pencil:"models/pencil.glb" };
 const MODEL_ROT = { chair: Math.PI };
 const CREDITS = [
   `<a href="https://poly.pizza/m/bOuqwqoXiy2" target="_blank" rel="noopener">Chair</a> by <a href="https://poly.pizza/u/CMHT%20Oculus" target="_blank" rel="noopener">CMHT Oculus</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
@@ -346,6 +427,8 @@ const CREDITS = [
   `<a href="https://poly.pizza/m/9Ptsg_xZt6B" target="_blank" rel="noopener">Notebook</a> by <a href="https://poly.pizza/u/jeremy" target="_blank" rel="noopener">jeremy</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
   `<a href="https://poly.pizza/m/Kgt363WkKd" target="_blank" rel="noopener">Flower Pot</a> by <a href="https://poly.pizza/u/Zsky" target="_blank" rel="noopener">Zsky</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
   `<a href="https://poly.pizza/m/EwlPidEswV" target="_blank" rel="noopener">Headphones</a> by <a href="https://poly.pizza/u/J-Toastie" target="_blank" rel="noopener">J-Toastie</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
+  `<a href="https://poly.pizza/m/3r6uTb4Tn0j" target="_blank" rel="noopener">A stack of post-it</a> by <a href="https://poly.pizza/u/Zack%20Huang" target="_blank" rel="noopener">Zack Huang</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
+  `<a href="https://poly.pizza/m/3Sd2klX0_s4" target="_blank" rel="noopener">Pencil</a> by <a href="https://poly.pizza/u/Poly%20by%20Google" target="_blank" rel="noopener">Poly by Google</a> [<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY</a>] via Poly Pizza`,
   `Built with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>`,
   `Design inspired by <a href="https://jonatanrobin.com" target="_blank" rel="noopener">Jonatan Robin</a>'s portfolio — made with respect.`,
 ];
@@ -472,7 +555,7 @@ function tex(w, h, draw){ const c = document.createElement("canvas"); c.width = 
   FONT_READY.then(() => { const x = c.getContext("2d"); x.clearRect(0, 0, w, h); draw(x, w, h); t.needsUpdate = true; }); return t; }
 
 const objects = {};
-let monitor = null, screenMat = null, lampParts = null, frameParts = null, diaryParts = null;          // 클릭 가능한 것들
+let monitor = null, screenMat = null, lampParts = null, frameParts = null, diaryParts = null, gbPadGroup = null;          // 클릭 가능한 것들
 // 같은 이름(예: 본체+모니터 = pc)이 여러 개여도 덮어쓰지 않고 모두 등록
 function clickable(id, g, extra = {}){ g.userData = { id, baseX:g.position.x, baseY:g.position.y, baseZ:g.position.z, ...extra };
   let k = id, n = 2; while (objects[k] && objects[k] !== g) k = id + "#" + n++; objects[k] = g; }
@@ -589,6 +672,12 @@ photoMat.onBeforeCompile = sh => {
   const coffee = C(g, .255, .255, .02, 0, .47, 0, 32);
   const h = mesh(new THREE.TorusGeometry(.14, .035, 10, 24), MAT, 0); h.position.set(.3, .3, 0); g.add(h);
   desk.add(g); slots.mug = g; clickable("mug", g);
+}
+// 포스트잇 더미 + 연필 → 방명록 (models/postit.glb, pencil.glb 불러오면 교체)
+{ const g = new THREE.Group(); g.position.set(GUESTBOOK_POS.x, Y, GUESTBOOK_POS.z); g.rotation.y = .22;
+  const pad = new THREE.Group(); B(pad, .5, .1, .5, 0, .05, 0, ACC); g.add(pad);
+  const pen = new THREE.Group(); pen.position.set(.42, 0, .05); pen.rotation.y = -.35; const p = C(pen, .028, .028, .8, 0, .028, 0, 6); p.rotation.x = Math.PI / 2; g.add(pen);
+  desk.add(g); clickable("guestbook", g); slots.gbPad = pad; slots.gbPen = pen; gbPadGroup = g;
 }
 // 플로피 (장식)
 { const g = new THREE.Group(); g.position.set(-1.55, Y, -.65); g.rotation.y = .3; B(g, .5, .03, .5, 0, .015, 0); B(g, .24, .032, .14, 0, .016, -.16); desk.add(g); }
@@ -732,10 +821,17 @@ async function loadDeskSet(GLTFLoader){
     pad.rotation.x = -Math.PI / 2; pad.position.set(0, .14, .35); pad.raycast = () => {}; m.add(pad);
     diaryParts.pad = { cv:pc, tex:pt }; drawDiary();
   }));
+  // 방명록: 포스트잇 더미(노란색) + 연필
+  const swapIn = (slot, m) => { [...slot.children].forEach(ch => slot.remove(ch)); slot.add(m); };
+  if (MODELS.postit) jobs.push(get(MODELS.postit).then(m => {
+    m.traverse(o => { if (o.isMesh) o.material = ACC; });
+    swapIn(slots.gbPad, fit(m, { x:.52 })); }));
+  if (MODELS.pencil) jobs.push(get(MODELS.pencil).then(m => {
+    const w = fit(m, { z:.82 }); swapIn(slots.gbPen, w); }));
   await Promise.all(jobs.map(p => p.catch(e => console.warn("모델을 불러오지 못했어요:", e))));
 }
 async function loadModels(){
-  const SPECIAL = ["frame", "desk", "keyboard", "mouse", "mug", "notebook", "headphones"];
+  const SPECIAL = ["frame", "desk", "keyboard", "mouse", "mug", "notebook", "headphones", "postit", "pencil"];
   const list = Object.entries(MODELS).filter(([k, p]) => p && !SPECIAL.includes(k));
   const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
   const pFrame = MODELS.frame ? loadFrame(GLTFLoader).catch(e => console.warn("액자 모델을 불러오지 못했어요:", e)) : null;
@@ -771,6 +867,7 @@ async function loadModels(){
     } catch (e) { console.warn("모델을 불러오지 못했어요:", path, e); }
   }
   await Promise.all([pFrame, pDesk]);
+  gbSetupDrawer();
 }
 
 
@@ -849,12 +946,17 @@ function focusDrawer(o){
   const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
   const d = Math.max(6.4, (3.4 / 2) / Math.tan(hfov / 2), (2.2 / 2) / Math.tan(vfov / 2));
   tgtLook = look; tgtPos = look.clone().addScaledVector(new THREE.Vector3(p.x > 0 ? .35 : -.35, .8, 1).normalize(), d);
+  // 폰: 방명록 창이 아래 절반을 덮으니 서랍이 화면 위쪽에 오게
+  if (innerWidth <= 760 && o === objects[GUESTBOOK_DRAWER]) { tgtLook.y -= 1.3; tgtPos.y -= 1.3; }
 }
-const LABEL = { pc:["Computer","컴퓨터 켜기"], frame:["Photo frame","가까이 보기"], diary:["Diary","일기장 펼치기"], keyboard:["Keyboard","타닥타닥"], mouse:["Mouse","딸깍"], lamp:["Lamp","불 켜기 / 끄기"], mug:["Mug","툭"], headphones:["Headphones","음악 듣기 ♪"], plant:["Plant","살랑살랑"] };
+const LABEL = { pc:["Computer","컴퓨터 켜기"], frame:["Photo frame","가까이 보기"], diary:["Diary","일기장 펼치기"], keyboard:["Keyboard","타닥타닥"], mouse:["Mouse","딸깍"], lamp:["Lamp","불 켜기 / 끄기"], mug:["Mug","툭"], headphones:["Headphones","음악 듣기 ♪"], plant:["Plant","살랑살랑"], guestbook:["Guestbook","한 줄 남기기"] };
 function act(id){
-  const o = objects[id]; if (!o) return;
+  const o = objects[id]; if (!o || gb.busy) return;
   if (o.userData.drawer) { o.userData.open = !o.userData.open; SFX.drawer(o.userData.open);
-    if (o.userData.open) focusDrawer(o); else { tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone(); } return; }
+    if (o.userData.open) focusDrawer(o); else { tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone(); }
+    if (id === GUESTBOOK_DRAWER) gbShowPanel(o.userData.open);
+    return; }
+  if (id === "guestbook") { gbOpenForm(); return; }
   if (id === "headphones") { SFX.click(); anim.hp = performance.now(); window.open(HEADPHONE_LINK, "_blank", "noopener"); return; }
   if (id === "mug")      { SFX.clink(); anim.mug = performance.now(); return; }
   if (id === "plant")    { SFX.rustle(); anim.plant = performance.now(); return; }
@@ -1397,10 +1499,217 @@ document.getElementById("osSound").onclick = () => toggleSound();
 setInterval(() => { const d = new Date(), h = d.getHours(); document.getElementById("osClock").textContent = `${h < 12 ? "AM" : "PM"} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`; }, 1000);
 addEventListener("resize", () => { if (mode === "os") { drawSky(); buildDesktop(); } });
 
+/* ══════════ 방명록 (포스트잇 → 서랍) ══════════ */
+const gb = { notes:[], mode:"open", loaded:false, loadErr:"", busy:false, sending:false, holder:null, area:null, fly:null, tsId:null, tsLoading:false, token:"", flash:"" };
+const gbEl = Object.fromEntries(["gbForm","gbName","gbPw","gbBody","gbCnt","gbErr","gbSave","gbPanel","gbList","gbCount","gbMsg","gbToast"].map(id => [id.slice(2).toLowerCase(), document.getElementById(id)]));
+const GB_NOTE = .34, GB_SHOW = 18;                       // 서랍 속 포스트잇 크기 · 최대 개수
+const GB_FONT = (document.fonts?.load('40px "Nanum Pen Script"', '가') || Promise.resolve()).catch(() => {});
+const gbDate = ms => { const d = new Date(ms); return `${d.getFullYear() % 100}.${d.getMonth() + 1}.${d.getDate()}`; };
+
+async function gbApi(path, body){
+  if (!GUESTBOOK_API) throw new Error("방명록 준비 중이에요. 곧 열려요!");
+  let r;
+  try { r = await fetch(GUESTBOOK_API.replace(/\/+$/, "") + path, body ? { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) } : { cache:"no-store" }); }
+  catch { throw new Error("연결이 잘 안 돼요. 잠시 후 다시 해주세요."); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error(d.error || "연결이 잘 안 돼요. 잠시 후 다시 해주세요.");
+  return d;
+}
+async function gbLoad(){
+  if (!GUESTBOOK_API) return;
+  try { const d = await gbApi("/notes"); const before = gb.notes.map(n => n.id).join();
+    gb.notes = d.notes || []; gb.mode = d.mode; gb.loaded = true; gb.loadErr = "";
+    if (before !== gb.notes.map(n => n.id).join() || !gb.holder?.children.length) { gbBuildDrawer(); if (gbEl.panel.classList.contains("on")) gbRenderList(); }
+  } catch (e) { gb.loadErr = e.message; if (gbEl.panel.classList.contains("on")) gbRenderList(); }
+}
+
+/* ── 3D 포스트잇 ── */
+function gbNoteTex(n){
+  const S = 256, c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d");
+  const draw = () => {
+    x.fillStyle = P.accent; x.fillRect(0, 0, S, S);
+    x.fillStyle = "rgba(27,39,102,.09)"; x.fillRect(0, 0, S, 34);
+    x.fillStyle = P.line; x.textBaseline = "top"; x.textAlign = "left"; x.font = '40px "Nanum Pen Script", G11, sans-serif';
+    const lines = [], max = S - 36; let cur = "";
+    for (const ch of [...n.body]) { if (x.measureText(cur + ch).width > max && cur) { lines.push(cur); cur = ch.trimStart(); } else cur += ch; }
+    if (cur) lines.push(cur);
+    lines.slice(0, 4).forEach((l, i) => x.fillText(i === 3 && lines.length > 4 ? l.slice(0, -1) + "…" : l, 18, 46 + i * 40));
+    x.globalAlpha = .7; x.font = "20px G11, sans-serif"; x.textAlign = "right"; x.fillText("— " + n.name, S - 16, S - 34); x.globalAlpha = 1;
+  };
+  draw();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  GB_FONT.then(() => { draw(); t.needsUpdate = true; });
+  return t;
+}
+const gbGeo = new THREE.PlaneGeometry(GB_NOTE, GB_NOTE), gbEdge = new THREE.EdgesGeometry(gbGeo);
+function gbNoteMesh(n){
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(gbGeo, new THREE.MeshBasicMaterial({ map:gbNoteTex(n), toneMapped:false, side:THREE.DoubleSide }));
+  const l = new THREE.LineSegments(gbEdge, LINE);
+  m.rotation.x = l.rotation.x = -Math.PI / 2; m.raycast = l.raycast = () => {};
+  g.add(m, l); g.userData.note = n.id; return g;
+}
+const gbDispose = g => g.traverse(o => { if (o.isMesh) { o.material.map?.dispose(); o.material.dispose(); } });
+// 메모마다 정해진 자리 (id로 정해서 새로 그려도 안 움직임)
+function gbRand(id, k){ let h = Math.imul(id + 1, 2654435761) ^ Math.imul(k + 7, 40503); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return ((h >>> 0) % 10000) / 10000; }
+function gbSpot(id, layer){
+  const A = gb.area, cell = id % 6, cx = cell % 3, cz = cell / 3 | 0;
+  return { x:((cx + .5) / 3 - .5) * A.w + (gbRand(id, 1) - .5) * A.w * .22,
+           z:((cz + .5) / 2 - .5) * A.d + (gbRand(id, 2) - .5) * A.d * .3,
+           y:.006 + layer * .003, r:(gbRand(id, 3) - .5) * .9 };
+}
+// 서랍 바닥에 포스트잇 받침(holder)을 붙임: 서랍과 같이 움직이고, 안에서는 월드 크기 그대로
+function gbSetupDrawer(){
+  const dr = objects[GUESTBOOK_DRAWER]; if (!dr || gb.holder) return;
+  desk.updateMatrixWorld(true);
+  const db = new THREE.Box3().setFromObject(dr), c = db.getCenter(new THREE.Vector3());
+  const depth = Math.min(1.0, db.max.z - db.min.z - .2); c.z = db.max.z - .14 - depth / 2;   // 열었을 때 보이는 앞쪽
+  const rc = new THREE.Raycaster(new THREE.Vector3(c.x, db.max.y + 1, c.z), new THREE.Vector3(0, -1, 0));
+  const hit = rc.intersectObject(dr, true).find(x => x.object.isMesh && x.point.y < db.max.y - .05);
+  const floor = new THREE.Vector3(c.x, hit ? hit.point.y + .004 : db.min.y + (db.max.y - db.min.y) * .15, c.z);
+  const h = new THREE.Group(); h.matrixAutoUpdate = false;
+  h.matrix.copy(dr.matrixWorld).invert().multiply(new THREE.Matrix4().makeTranslation(floor.x, floor.y, floor.z));
+  dr.add(h); gb.holder = h;
+  gb.area = { w:Math.max(.2, db.max.x - db.min.x - .3 - GB_NOTE), d:Math.max(.1, depth - .08 - GB_NOTE) };
+  gbBuildDrawer();
+}
+function gbBuildDrawer(){
+  const h = gb.holder; if (!h) return;
+  [...h.children].forEach(ch => { h.remove(ch); gbDispose(ch); });
+  const list = gb.notes.slice(0, GB_SHOW).reverse();   // 오래된 것부터 아래에
+  list.forEach((n, i) => { const g = gbNoteMesh(n), s = gbSpot(n.id, i); g.position.set(s.x, s.y, s.z); g.rotation.y = s.r; h.add(g); });
+}
+
+/* ── 저장 → 포스트잇이 날아가서 서랍 속으로 ── */
+const _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
+function gbLaunch(note, pending){
+  const dr = objects[GUESTBOOK_DRAWER];
+  if (!dr || !gb.holder || !gbPadGroup) { gbLanded(note, pending); return; }
+  gb.busy = true; tip.style.opacity = 0;
+  gbEl.panel.classList.remove("on");
+  const pad = new THREE.Box3().setFromObject(slots.gbPad);
+  const start = pad.getCenter(new THREE.Vector3()); start.y = pad.max.y + .004;
+  const m = gbNoteMesh(note); m.position.copy(start); m.rotation.y = gbPadGroup.rotation.y; scene.add(m);
+  const layer = Math.min(gb.notes.length, GB_SHOW - 1);
+  gb.fly = { m, t0:performance.now(), start, ry0:gbPadGroup.rotation.y, spot:gbSpot(note.id, layer), note, pending, opened:false };
+  SFX.page();
+}
+function gbTick(t){
+  // 다른 화면(모니터·액자 등)일 때는 서랍 창 숨김
+  const vis = mode === "desk" || mode === "gbform";
+  if (gbEl.panel.dataset.vis !== String(vis)) { gbEl.panel.dataset.vis = vis; gbEl.panel.style.visibility = vis ? "" : "hidden"; }
+  const f = gb.fly; if (!f) return;
+  const k = (t - f.t0) / 1000, PEEL = .4, FLY = 1.15, dr = objects[GUESTBOOK_DRAWER];
+  if (!f.opened && k > .15) { f.opened = true; if (!dr.userData.open) { dr.userData.open = true; SFX.drawer(true); } focusDrawer(dr); }
+  gb.holder.updateWorldMatrix(true, false);
+  const end = _b.set(f.spot.x, f.spot.y, f.spot.z).applyMatrix4(gb.holder.matrixWorld);
+  const m = f.m;
+  if (k < PEEL) {          // 맨 위 한 장을 떼어냄
+    const e = Math.sin(k / PEEL * Math.PI / 2);
+    m.position.copy(f.start).y += .22 * e; m.rotation.set(-.55 * e, f.ry0, .1 * e);
+  } else if (k < PEEL + FLY) {   // 포물선으로 날아가 한 바퀴
+    const u = (k - PEEL) / FLY, e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+    _a.copy(f.start).y += .22;
+    _c.addVectors(_a, end).multiplyScalar(.5); _c.y = Math.max(_a.y, end.y) + .7; _c.z = Math.max(_a.z, end.z) + .2;
+    m.position.set(0, 0, 0).addScaledVector(_a, (1 - e) ** 2).addScaledVector(_c, 2 * (1 - e) * e).addScaledVector(end, e * e);
+    m.rotation.set(-.55 * (1 - e), f.ry0 + (f.spot.r - f.ry0) * e, .1 * (1 - e) + Math.PI * 2 * e);
+  } else {                 // 도착: 서랍 안에 붙이기
+    scene.remove(m); gbDispose(m); gb.fly = null;
+    if (soundOn) { const a = ac().currentTime; tick_(a, 2400, .25, .02); tone(a, 260, 160, .08, .12); }
+    gbLanded(f.note, f.pending);
+  }
+}
+function gbLanded(note, pending){
+  if (pending) {           // 승인제: 서랍엔 잠깐만 보였다가, 확인 후 공개
+    gb.flash = "메모 고마워요! 주인장이 확인하면 서랍에 공개돼요.";
+    if (gb.holder) { const g = gbNoteMesh(note), s = gbSpot(note.id, Math.min(gb.notes.length, GB_SHOW - 1)); g.position.set(s.x, s.y, s.z); g.rotation.y = s.r; gb.holder.add(g); }
+  } else { gb.notes = [note, ...gb.notes.filter(n => n.id !== note.id)]; gb.flash = ""; gbBuildDrawer(); }
+  setTimeout(() => { gb.busy = false; const dr = objects[GUESTBOOK_DRAWER]; if (dr?.userData.open) gbShowPanel(true, pending ? null : note.id); }, 420);
+}
+
+/* ── 작성창 ── */
+function gbOpenForm(){
+  if (mode !== "desk" || gb.busy) return;
+  mode = "gbform"; tip.style.opacity = 0; SFX.page();
+  try { gbEl.name.value = gbEl.name.value || localStorage.getItem("gbName") || ""; } catch {}
+  gbEl.err.textContent = GUESTBOOK_API ? "" : "방명록 준비 중이에요. 곧 열려요!";
+  gbEl.save.disabled = !GUESTBOOK_API;
+  gbEl.form.classList.add("on"); document.body.classList.add("ingb");
+  if (matchMedia("(pointer:fine)").matches) setTimeout(() => gbEl.body.focus(), 80);
+  gbTurnstile();
+}
+function gbCloseForm(){ gbEl.form.classList.remove("on"); document.body.classList.remove("ingb"); if (mode === "gbform") mode = "desk"; }
+function gbTurnstile(){
+  if (!TURNSTILE_SITEKEY || gb.tsId !== null) return;
+  const go = () => { if (gb.tsId !== null) return; gb.tsId = turnstile.render("#gbTs", { sitekey:TURNSTILE_SITEKEY, size:"flexible", theme:"light", appearance:"interaction-only",
+    callback:t => { gb.token = t; }, "expired-callback":() => { gb.token = ""; }, "error-callback":() => { gb.token = ""; } }); };
+  if (window.turnstile) return go();
+  if (gb.tsLoading) return; gb.tsLoading = true;
+  const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.onload = go; document.head.appendChild(s);
+}
+function gbResetTurnstile(){ if (gb.tsId !== null && window.turnstile) { gb.token = ""; turnstile.reset(gb.tsId); } }
+gbEl.body.addEventListener("input", () => { gbEl.cnt.textContent = [...gbEl.body.value].length; });
+gbEl.body.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); gbEl.form.querySelector("form").requestSubmit(); } });   // 한 줄이니까 엔터 = 저장
+document.getElementById("gbX").onclick = document.getElementById("gbCancel").onclick = () => { SFX.tap(); gbCloseForm(); };
+gbEl.form.addEventListener("pointerdown", e => { if (e.target === gbEl.form) gbCloseForm(); });
+gbEl.form.querySelector("form").addEventListener("submit", async e => {
+  e.preventDefault(); if (gb.sending) return;
+  const name = gbEl.name.value.trim(), pw = gbEl.pw.value, body = gbEl.body.value.trim();
+  const err = !body ? "내용을 적어주세요." : pw.length < 4 ? "비밀번호를 4자 이상 적어주세요. (지울 때 필요해요)" : TURNSTILE_SITEKEY && !gb.token ? "봇 확인 중이에요. 잠깐 뒤에 다시 눌러주세요." : "";
+  if (err) { gbEl.err.textContent = err; SFX.error(); return; }
+  gb.sending = true; gbEl.save.disabled = true; gbEl.save.textContent = "저장 중…"; gbEl.err.textContent = "";
+  try {
+    const d = await gbApi("/notes", { name, body, password:pw, token:gb.token });
+    try { localStorage.setItem("gbName", name); } catch {}
+    gbEl.body.value = ""; gbEl.pw.value = ""; gbEl.cnt.textContent = "0";
+    gbCloseForm(); gbLaunch(d.note, d.status === "pending");
+  } catch (er) { gbEl.err.textContent = er.message; SFX.error(); }
+  finally { gb.sending = false; gbEl.save.disabled = false; gbEl.save.textContent = "저장"; gbResetTurnstile(); }
+});
+
+/* ── 서랍 속 메모 창 (읽기 · 지우기) ── */
+function gbShowPanel(on, hl){
+  gbEl.panel.classList.toggle("on", on);
+  if (on) { gbRenderList(hl); if (hl == null) gbLoad(); } else gb.flash = "";
+}
+function gbRenderList(hl){
+  const L = gbEl.list;
+  gbEl.msg.textContent = gb.flash || (gb.mode === "approval" ? "지금은 주인장이 확인한 메모만 보여요." : "");
+  gbEl.msg.classList.toggle("on", !!gbEl.msg.textContent);
+  if (!GUESTBOOK_API) { gbEl.count.textContent = ""; L.innerHTML = `<p class="empty" style="grid-column:1/-1">방명록 준비 중이에요.<br>곧 서랍이 채워질 거예요!</p>`; return; }
+  gbEl.count.textContent = gb.loaded ? `메모 ${gb.notes.length}장` : "";
+  if (!gb.notes.length) { L.innerHTML = `<p class="empty" style="grid-column:1/-1">${gb.loadErr && !gb.loaded ? esc(gb.loadErr) : gb.loaded ? "아직 아무도 안 남겼어요.<br>첫 메모의 주인공이 되어주세요!" : "불러오는 중…"}</p>`; return; }
+  L.innerHTML = gb.notes.map(n => `<div class="gbn${n.id === hl ? " new" : ""}" data-id="${n.id}"><p>${esc(n.body)}</p><div class="by"><b>${esc(n.name)} · ${gbDate(n.created_at)}</b><span class="del">지우기</span></div></div>`).join("");
+  if (hl != null) L.querySelector(".gbn.new")?.scrollIntoView({ block:"nearest" });
+}
+gbEl.list.addEventListener("click", async e => {
+  const card = e.target.closest(".gbn"); if (!card) return;
+  const id = +card.dataset.id;
+  if (e.target.classList.contains("del")) {
+    SFX.tap(); card.querySelector(".by").style.display = "none";
+    card.insertAdjacentHTML("beforeend", `<div class="delf"><input type="password" placeholder="작성할 때 쓴 비밀번호" maxlength="64" autocomplete="off"><div><button class="no">취소</button><button class="ok">지우기</button></div><span class="e"></span></div>`);
+    const inp = card.querySelector(".delf input"); inp.focus();
+    inp.addEventListener("keydown", k => { if (k.key === "Enter" && !k.isComposing) card.querySelector(".ok").click(); });
+    return;
+  }
+  if (e.target.classList.contains("no")) { card.querySelector(".delf").remove(); card.querySelector(".by").style.display = ""; return; }
+  if (e.target.classList.contains("ok")) {
+    const btn = e.target, pw = card.querySelector(".delf input").value, er = card.querySelector(".delf .e");
+    if (!pw) { er.textContent = "비밀번호를 적어주세요."; return; }
+    btn.disabled = true; er.textContent = "";
+    try { await gbApi(`/notes/${id}/delete`, { password:pw }); SFX.tap(); card.classList.add("gone");
+      setTimeout(() => { gb.notes = gb.notes.filter(n => n.id !== id); gbRenderList(); gbBuildDrawer(); }, 320); }
+    catch (x) { er.textContent = x.message; btn.disabled = false; SFX.error(); }
+  }
+});
+document.getElementById("gbPanelX").onclick = () => { const dr = objects[GUESTBOOK_DRAWER]; if (dr?.userData.open) act(GUESTBOOK_DRAWER); else gbShowPanel(false); };
+document.getElementById("gbWrite").onclick = () => gbOpenForm();
+gbLoad();
+
 /* ══════════ 입력 ══════════ */
 function toggleSound(){ soundOn = !soundOn; document.getElementById("osSound").textContent = soundOn ? "♪" : "×"; }
 addEventListener("keydown", e => {
-  if (e.key === "Escape") { if (mode === "os") closeOS(); else if (mode === "frame" || mode === "diary") closeFrame(); credits.classList.remove("on"); }
+  if (e.key === "Escape") { if (mode === "gbform") gbCloseForm(); else if (mode === "os") closeOS(); else if (mode === "frame" || mode === "diary") closeFrame(); credits.classList.remove("on"); }
   if (mode === "desk" && e.key.length === 1) { SFX.tap(); anim.keyboard = performance.now(); }
 });
 
@@ -1441,7 +1750,7 @@ addEventListener("pointermove", e => {
   sm.tx = e.clientX / innerWidth * 2 - 1; sm.ty = e.clientY / innerHeight * 2 - 1;
   if (e.target !== canvas || mode !== "desk" || e.pointerType === "touch") { hovered = null; tip.style.opacity = 0; return; }
   const id = pick(e.clientX, e.clientY); hovered = id; canvas.style.cursor = id ? "pointer" : "default";
-  if (id) { const l = objects[id].userData.drawer ? ["Drawer", objects[id].userData.open ? "닫기" : "열기"] : LABEL[id] || ["", id];
+  if (id) { const u = objects[id].userData, l = id === GUESTBOOK_DRAWER ? ["Guestbook", u.open ? "서랍 닫기" : "방명록 서랍 열기"] : u.drawer ? ["Drawer", u.open ? "닫기" : "열기"] : LABEL[id] || ["", id];
     tip.innerHTML = `<small>${l[0]}</small><b>${l[1]}</b>`; tip.style.left = e.clientX + "px"; tip.style.top = e.clientY + "px"; tip.style.opacity = 1; }
   else tip.style.opacity = 0;
 });
@@ -1559,6 +1868,7 @@ function loop(t){
       if (k < len) y = u.baseY - (id === "keyboard" ? .03 * Math.abs(Math.sin(k * 40)) : .03 * Math.sin(k / len * Math.PI)); else anim[id] = 0; }
     o.position.y += (y - o.position.y) * .3;
   }
+  gbTick(t);
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
