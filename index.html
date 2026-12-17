@@ -364,7 +364,7 @@
   </form>
 </div>
 <div id="gbPanel">
-  <div class="tb"><div class="dots"><b class="x" id="gbPanelX" title="서랍 닫기"></b></div><div class="t">방명록 서랍</div></div>
+  <div class="tb"><div class="dots"><b class="x" id="gbPanelX" title="닫기"></b></div><div class="t">방명록 서랍</div></div>
   <div class="wc">
     <div class="top"><span id="gbCount"></span><button class="xbtn go" id="gbWrite">＋ 한 줄 남기기</button></div>
     <div class="msg" id="gbMsg"></div>
@@ -951,10 +951,11 @@ function focusDrawer(o){
 }
 const LABEL = { pc:["Computer","컴퓨터 켜기"], frame:["Photo frame","가까이 보기"], diary:["Diary","일기장 펼치기"], keyboard:["Keyboard","타닥타닥"], mouse:["Mouse","딸깍"], lamp:["Lamp","불 켜기 / 끄기"], mug:["Mug","툭"], headphones:["Headphones","음악 듣기 ♪"], plant:["Plant","살랑살랑"], guestbook:["Guestbook","한 줄 남기기"] };
 function act(id){
+  if (id?.startsWith("gbnote:")) { if (!gb.busy && objects[GUESTBOOK_DRAWER]?.userData.open) { SFX.page(); gbShowPanel(true, +id.slice(7)); } return; }
   const o = objects[id]; if (!o || gb.busy) return;
   if (o.userData.drawer) { o.userData.open = !o.userData.open; SFX.drawer(o.userData.open);
     if (o.userData.open) focusDrawer(o); else { tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone(); }
-    if (id === GUESTBOOK_DRAWER) gbShowPanel(o.userData.open);
+    if (id === GUESTBOOK_DRAWER) { if (o.userData.open) { gbLoad(); gbHint(); } else gbShowPanel(false); }
     return; }
   if (id === "guestbook") { gbOpenForm(); return; }
   if (id === "headphones") { SFX.click(); anim.hp = performance.now(); window.open(HEADPHONE_LINK, "_blank", "noopener"); return; }
@@ -1546,8 +1547,8 @@ function gbNoteMesh(n){
   const g = new THREE.Group();
   const m = new THREE.Mesh(gbGeo, new THREE.MeshBasicMaterial({ map:gbNoteTex(n), toneMapped:false, side:THREE.DoubleSide }));
   const l = new THREE.LineSegments(gbEdge, LINE);
-  m.rotation.x = l.rotation.x = -Math.PI / 2; m.raycast = l.raycast = () => {};
-  g.add(m, l); g.userData.note = n.id; return g;
+  m.rotation.x = l.rotation.x = -Math.PI / 2; l.raycast = () => {};
+  g.add(m, l); g.userData.note = n.id; g.userData.id = "gbnote:" + n.id; return g;
 }
 const gbDispose = g => g.traverse(o => { if (o.isMesh) { o.material.map?.dispose(); o.material.dispose(); } });
 // 메모마다 정해진 자리 (id로 정해서 새로 그려도 안 움직임)
@@ -1621,11 +1622,15 @@ function gbTick(t){
 }
 function gbLanded(note, pending){
   if (pending) {           // 승인제: 서랍엔 잠깐만 보였다가, 확인 후 공개
-    gb.flash = "메모 고마워요! 주인장이 확인하면 서랍에 공개돼요.";
+    gb.flash = "고마워요! 주인장이 확인하면 서랍에 공개돼요";
     if (gb.holder) { const g = gbNoteMesh(note), s = gbSpot(note.id, Math.min(gb.notes.length, GB_SHOW - 1)); g.position.set(s.x, s.y, s.z); g.rotation.y = s.r; gb.holder.add(g); }
   } else { gb.notes = [note, ...gb.notes.filter(n => n.id !== note.id)]; gb.flash = ""; gbBuildDrawer(); }
-  setTimeout(() => { gb.busy = false; const dr = objects[GUESTBOOK_DRAWER]; if (dr?.userData.open) gbShowPanel(true, pending ? null : note.id); }, 420);
+  setTimeout(() => { gb.busy = false; gbToast(pending ? gb.flash : "서랍에 쏙! 포스트잇을 누르면 읽을 수 있어요"); gb.hinted = true; gb.flash = ""; }, 420);
 }
+
+let gbToastT = 0;
+function gbToast(msg, ms = 2600){ const t = gbEl.toast; t.textContent = msg; t.classList.add("on"); clearTimeout(gbToastT); gbToastT = setTimeout(() => t.classList.remove("on"), ms); }
+function gbHint(){ if (gb.hinted || !gb.notes.length) return; gb.hinted = true; setTimeout(() => gbToast("포스트잇을 누르면 메모를 볼 수 있어요"), 500); }
 
 /* ── 작성창 ── */
 function gbOpenForm(){
@@ -1702,7 +1707,7 @@ gbEl.list.addEventListener("click", async e => {
     catch (x) { er.textContent = x.message; btn.disabled = false; SFX.error(); }
   }
 });
-document.getElementById("gbPanelX").onclick = () => { const dr = objects[GUESTBOOK_DRAWER]; if (dr?.userData.open) act(GUESTBOOK_DRAWER); else gbShowPanel(false); };
+document.getElementById("gbPanelX").onclick = () => { SFX.tap(); gbShowPanel(false); };   // 창만 닫고 서랍은 열어둠
 document.getElementById("gbWrite").onclick = () => gbOpenForm();
 gbLoad();
 
@@ -1738,7 +1743,8 @@ function pick1(x, y){
     if (Math.abs(n.y) < .5) { const nx = hits.find(k => k.distance > h.distance && !k.object.userData.deskBody);
       if (nx && nx.distance - h.distance < 1.6 && idOf(nx)?.startsWith("drawer")) return idOf(nx); }
   }
-  return idOf(h);
+  const id = idOf(h);   // 닫힌 서랍 속 포스트잇은 서랍으로 취급
+  return id?.startsWith("gbnote:") && !objects[GUESTBOOK_DRAWER]?.userData.open ? GUESTBOOK_DRAWER : id;
 }
 // 손가락 터치: 정확히 안 맞아도 주변 12px 안에 있으면 눌림
 const NEAR = [[0,0],[12,0],[-12,0],[0,12],[0,-12],[9,9],[-9,9],[9,-9],[-9,-9]];
@@ -1750,7 +1756,7 @@ addEventListener("pointermove", e => {
   sm.tx = e.clientX / innerWidth * 2 - 1; sm.ty = e.clientY / innerHeight * 2 - 1;
   if (e.target !== canvas || mode !== "desk" || e.pointerType === "touch") { hovered = null; tip.style.opacity = 0; return; }
   const id = pick(e.clientX, e.clientY); hovered = id; canvas.style.cursor = id ? "pointer" : "default";
-  if (id) { const u = objects[id].userData, l = id === GUESTBOOK_DRAWER ? ["Guestbook", u.open ? "서랍 닫기" : "방명록 서랍 열기"] : u.drawer ? ["Drawer", u.open ? "닫기" : "열기"] : LABEL[id] || ["", id];
+  if (id) { const u = objects[id]?.userData || {}, l = id.startsWith("gbnote:") ? ["Guestbook", "메모 읽기"] : id === GUESTBOOK_DRAWER ? ["Guestbook", u.open ? "서랍 닫기" : "방명록 서랍 열기"] : u.drawer ? ["Drawer", u.open ? "닫기" : "열기"] : LABEL[id] || ["", id];
     tip.innerHTML = `<small>${l[0]}</small><b>${l[1]}</b>`; tip.style.left = e.clientX + "px"; tip.style.top = e.clientY + "px"; tip.style.opacity = 1; }
   else tip.style.opacity = 0;
 });
@@ -1782,7 +1788,7 @@ canvas.addEventListener("pointerup", e => {
   if (!d || mode !== "desk" || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > (touch ? 14 : 8)) return;
   const id = pick(e.clientX, e.clientY, touch); if (!id) return;
   // 멀리서 작은 물건(키보드·마우스·서랍·스탠드)을 누르면 먼저 가까이 다가가면서 동작
-  if (zoom < .6 && !["pc", "frame", "diary"].includes(id) && !id.startsWith("drawer")) setZoom(1);
+  if (zoom < .6 && !["pc", "frame", "diary"].includes(id) && !id.startsWith("drawer") && !id.startsWith("gbnote:")) setZoom(1);
   act(id);
 });
 
