@@ -145,6 +145,9 @@
   .setup .tip2{margin-top:10px;font-size:11.5px;opacity:.7;line-height:1.5}
   .setup ul{list-style:none;line-height:1.9;margin-bottom:14px}
   .setup li::before{content:"▸ ";color:var(--blue)}
+  .setup .ver{margin:-4px 0 14px;padding:8px 10px;border:1.5px dashed var(--deep);font-size:12px}
+  .setup .ver .vh{font-weight:bold;margin-bottom:2px}
+  .setup .ver ul{margin:0;line-height:1.7}
 
   /* Investing */
   .inv .date{font-family:var(--pixel);font-size:34px;letter-spacing:.02em}
@@ -378,6 +381,7 @@ const TV = [
 const SOFT = [
   { file:"자막 조연출.exe", title:"자막 조연출", en:"Jamak AD", type:"Windows 10 / 11 · .zip",
     badge:"For Windows only — not available on Mac or mobile.",
+    version:"1.0.3", updated:"2026.12.17", changes:["작성 중 맞춤법, 띄어쓰기 체크 기능 추가"],
     features:["영상을 보며 자막을 텍스트파일로 쓸 때 도와주는 프로그램","단축키 하나로 폰트 지정","음성 인식으로 대사 불러오기","AI에게 자막 요청 · 수정","누구나 사용 가능합니다"],
     download:"https://github.com/bopilpd/bopilpd.github.io/releases/latest/download/jamak-joyeonchul.zip" },
   { file:"본방 계산기.html", title:"본방 계산기", en:"Bonbang Calculator", type:"HTML · PC & Mobile (iPhone / Android)",
@@ -1315,9 +1319,10 @@ function OPEN(key){
         <h3>${esc(s.title)} <span style="opacity:.6;font-size:13px">${esc(s.en)}</span></h3><div class="sub">${s.type}</div>
         ${s.badge ? `<div class="badge">${esc(s.badge)}</div>` : ""}
         <ul>${s.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+        ${s.version ? `<div class="ver"><div class="vh">Ver ${esc(s.version)}${s.updated ? ` · 업데이트 ${esc(s.updated)}` : ""}</div>${s.changes ? `<ul>${s.changes.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</div>` : ""}
         <div class="dl">${s.run ? `<a class="xbtn go" href="${s.run}" target="_blank" rel="noopener">바로 실행 ▶</a>` : ""}
         <a class="xbtn${s.run ? "" : " go"}" href="${s.download}" ${s.download.startsWith("http") ? "" : "download"}>다운로드 ↓</a></div>
-        ${s.tip ? `<p class="tip2">${esc(s.tip)}</p>` : ""}</div></div>`, status:"<span>Setup</span><span>v1.0</span>" }); }
+        ${s.tip ? `<p class="tip2">${esc(s.tip)}</p>` : ""}</div></div>`, status:`<span>Setup</span><span>v${esc(s.version || "1.0")}</span>` }); }
   if (k === "ct") { const c = CONTACT[+arg];
     if (c.email) return mailBox(c.email);
     if (c.buddy) return buddyWin();
