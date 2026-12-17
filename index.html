@@ -106,6 +106,12 @@
   .fi span{font-size:12px;line-height:1.35;word-break:keep-all}
   .fi:hover{border-color:var(--deep);background:#ebe6da}
   .empty{padding:30px 10px;text-align:center;opacity:.7;line-height:1.9}
+  .favw .bmp{border:1.5px solid var(--deep);background:var(--deep);margin-bottom:12px;line-height:0}
+  .favw .bmp canvas{width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+  .favw h3{font-size:18px;margin-bottom:6px} .favw h3 span{font-size:12px;opacity:.6;font-weight:normal}
+  .favw ul{list-style:none;line-height:1.9;margin-bottom:12px} .favw li::before{content:"▸ ";color:var(--blue)}
+  .favw .yt{position:relative;aspect-ratio:16/9;border:1.5px solid var(--deep);background:#000}
+  .favw .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 
   .xbtn{display:inline-flex;align-items:center;gap:8px;font-family:var(--pixel);font-size:12px;padding:7px 16px;background:var(--paper);color:var(--deep);border:1.5px solid var(--deep);box-shadow:3px 3px 0 var(--deep);cursor:pointer;text-decoration:none}
   .xbtn:hover{background:var(--deep);color:var(--paper)}
@@ -393,7 +399,12 @@ const SOFT = [
 const INVEST = { title:"나의 주식 계좌 현황", date:"2026.12.10", weather:"img/invest_1210.jpg",
                  sectors:"반도체(레버리지 포함) 60% / 금융 15% / 지수(레버리지) 25%",
                  mind:"12월은 산타 랠리라며...", last:"산타 어디갔냐고요..." };
-const FAVORITES = [];   // 예: { name:"햄버거", icon:"star", link:"" }
+const FAVORITES = [   // 예: { name:"햄버거", icon:"star", link:"" }  /  창으로 띄우려면 photo·notes·video
+  { name:"Friends", icon:"sitcom", title:"Friends", sub:"미국 시트콤 · 1994–2004",
+    photo:"img/friends.jpg",   // 단체 사진 파일을 이 이름으로 올리면 자동으로 픽셀화돼서 나옴 (없으면 사진 칸은 숨김)
+    notes:["살면서 유일하게 두 번 본 드라마","영어 공부에도 좋지만 당시의 시대 상이나 패션을 보는 데도 좋다","최애 캐릭터는 조이"],
+    video:"s2TyVQGoCYo" },
+];
 const CONTACT = [
   { name:"E-Mail",    icon:"mail",  email:EMAIL },
   { name:"LinkedIn",  icon:"linkedin", link:"https://www.linkedin.com/in/bopil-choi-127145229" },
@@ -1098,6 +1109,7 @@ const os = document.getElementById("os"), osDesk = document.getElementById("osDe
 const K = "#1b2766", I = "#f6f3ec", BL = "#3651d4", A = "#ffd84a", LB = "#9fb0f0";
 const svg = (body) => `<svg viewBox="0 0 32 32" shape-rendering="crispEdges">${body}</svg>`;
 const ICON = {
+  sitcom:svg(`<path d="M8 11h14v14a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z" fill="${I}" stroke="${K}" stroke-width="1.5"/><path d="M22 14h3a3 3 0 0 1 0 7h-3" fill="none" stroke="${K}" stroke-width="2"/><rect x="9" y="17" width="12" height="4" fill="${A}"/><path d="M12 4c-1 2 1 3 0 5M16 3c-1 2 1 3 0 5M20 4c-1 2 1 3 0 5" fill="none" stroke="${BL}" stroke-width="1.5"/>`),
   doc:   svg(`<path d="M7 3h13l6 6v20H7z" fill="${I}" stroke="${K}" stroke-width="1.5"/><path d="M20 3v6h6" fill="${LB}" stroke="${K}" stroke-width="1.5"/><path d="M11 14h11M11 18h11M11 22h7" stroke="${BL}" stroke-width="2"/>`),
   folder:svg(`<path d="M3 8h10l2 3h14v17H3z" fill="${I}" stroke="${K}" stroke-width="1.5"/><path d="M3 13h26" stroke="${K}" stroke-width="1.5"/><rect x="5" y="15" width="22" height="2" fill="${LB}"/>`),
   folderTV:svg(`<path d="M3 8h10l2 3h14v17H3z" fill="${I}" stroke="${K}" stroke-width="1.5"/><path d="M3 13h26" stroke="${K}" stroke-width="1.5"/><rect x="10" y="16" width="12" height="8" fill="${BL}" stroke="${K}"/><path d="M15 18v4l3-2z" fill="${I}"/>`),
@@ -1329,7 +1341,24 @@ function OPEN(key){
     if (c.alert) return errorBox(c.name, c.alert, c.icon);
     if (c.link) { window.open(c.link, "_blank", "noopener"); return; }
     return errorBox(c.name, `${c.name} 주소가 아직 등록되지 않았습니다.`); }
-  if (k === "favlink") { const f = FAVORITES[+arg]; if (f.link) window.open(f.link, "_blank", "noopener"); }
+  if (k === "favlink") { const f = FAVORITES[+arg];
+    if (f.notes || f.photo || f.video) {
+      const w_ = win("fav" + arg, { title:f.name, icon:f.icon || "star", w:520,
+        html:`<div class="favw">${f.photo ? `<div class="bmp"><canvas></canvas></div>` : ""}
+          <h3>${esc(f.title || f.name)}${f.sub ? ` <span>${esc(f.sub)}</span>` : ""}</h3>
+          ${f.notes ? `<ul>${f.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+          ${f.video ? `<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(f.video)}?rel=0" title="${esc(f.name)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>` : ""}</div>`,
+        status:`<span>${esc(f.name)}</span><span>Favorites</span>` });
+      if (f.photo) { const box = w_.el.querySelector(".bmp"), cv = box.querySelector("canvas"), im = new Image();
+        im.onload = () => { // 옛날 비트맵 느낌: 작게 줄였다가 계단지게 키우고, 색 단계도 살짝 줄이기
+          const W = 168, H = Math.round(W * im.naturalHeight / im.naturalWidth); cv.width = W; cv.height = H;
+          const x = cv.getContext("2d"); x.imageSmoothingEnabled = true; x.drawImage(im, 0, 0, W, H);
+          const d = x.getImageData(0, 0, W, H), a = d.data, q = 255 / 7;
+          for (let j = 0; j < a.length; j += 4) for (let c = 0; c < 3; c++) a[j + c] = Math.round(a[j + c] / q) * q;
+          x.putImageData(d, 0, 0); };
+        im.onerror = () => box.remove(); im.src = encodeURI(f.photo); }
+      return w_; }
+    if (f.link) window.open(f.link, "_blank", "noopener"); }
 }
 osDesk.addEventListener("click", e => {
   const c = e.target.closest("[data-close]"); if (c) { const w = c.closest(".w"); const id = Object.keys(wins).find(k => wins[k].el === w); if (id) { wins[id].el.remove(); wins[id].tab.remove(); delete wins[id]; } SFX.tap(); return; }
