@@ -106,7 +106,8 @@
   .fi span{font-size:12px;line-height:1.35;word-break:keep-all}
   .fi:hover{border-color:var(--deep);background:#ebe6da}
   .empty{padding:30px 10px;text-align:center;opacity:.7;line-height:1.9}
-  .favw .bmp{border:1.5px solid var(--deep);background:var(--deep);margin-bottom:12px;line-height:0}
+  .favw .bmp{position:relative;border:1.5px solid var(--deep);background:var(--deep);margin-bottom:12px;line-height:0}
+  .favw .bmp i{position:absolute;right:6px;bottom:5px;font-style:normal;font-size:10px;line-height:1;color:var(--ivory);opacity:.75;text-shadow:1px 1px 0 var(--deep)}
   .favw .bmp canvas{width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
   .favw h3{font-size:18px;margin-bottom:6px} .favw h3 span{font-size:12px;opacity:.6;font-weight:normal}
   .favw ul{list-style:none;line-height:1.9;margin-bottom:12px} .favw li::before{content:"▸ ";color:var(--blue)}
@@ -401,7 +402,7 @@ const INVEST = { title:"나의 주식 계좌 현황", date:"2026.12.10", weather
                  mind:"12월은 산타 랠리라며...", last:"산타 어디갔냐고요..." };
 const FAVORITES = [   // 예: { name:"햄버거", icon:"star", link:"" }  /  창으로 띄우려면 photo·notes·video
   { name:"Friends", icon:"sitcom", title:"Friends", sub:"미국 시트콤 · 1994–2004",
-    photo:"img/friends.jpg",   // 단체 사진 파일을 이 이름으로 올리면 자동으로 픽셀화돼서 나옴 (없으면 사진 칸은 숨김)
+    photo:"img/friends.jpg", credit:"Photo © Warner Bros.",   // 단체 사진 파일을 이 이름으로 올리면 자동으로 픽셀화돼서 나옴 (없으면 사진 칸은 숨김)
     notes:["살면서 유일하게 두 번 본 드라마","영어 공부에도 좋지만 당시의 시대 상이나 패션을 보는 데도 좋다","최애 캐릭터는 조이"],
     video:"s2TyVQGoCYo" },
 ];
@@ -1344,7 +1345,7 @@ function OPEN(key){
   if (k === "favlink") { const f = FAVORITES[+arg];
     if (f.notes || f.photo || f.video) {
       const w_ = win("fav" + arg, { title:f.name, icon:f.icon || "star", w:520,
-        html:`<div class="favw">${f.photo ? `<div class="bmp"><canvas></canvas></div>` : ""}
+        html:`<div class="favw">${f.photo ? `<div class="bmp"><canvas></canvas>${f.credit ? `<i>${esc(f.credit)}</i>` : ""}</div>` : ""}
           <h3>${esc(f.title || f.name)}${f.sub ? ` <span>${esc(f.sub)}</span>` : ""}</h3>
           ${f.notes ? `<ul>${f.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
           ${f.video ? `<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(f.video)}?rel=0" title="${esc(f.name)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>` : ""}</div>`,
