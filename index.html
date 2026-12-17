@@ -109,6 +109,8 @@
   .favw .bmp{position:relative;border:1.5px solid var(--deep);background:var(--deep);margin-bottom:12px;line-height:0}
   .favw .bmp i{position:absolute;right:6px;bottom:5px;font-style:normal;font-size:10px;line-height:1;color:var(--ivory);opacity:.75;text-shadow:1px 1px 0 var(--deep)}
   .favw .bmp canvas{width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+  .favw .flogo{background:#08070b;border:1.5px solid var(--deep);border-bottom:0;padding:14px 18%;line-height:0}
+  .favw .flogo img{width:100%;height:auto}
   .favw h3{font-size:18px;margin-bottom:6px} .favw h3 span{font-size:12px;opacity:.6;font-weight:normal}
   .favw ul{list-style:none;line-height:1.9;margin-bottom:12px} .favw li::before{content:"▸ ";color:var(--blue)}
   .favw .yt{position:relative;aspect-ratio:16/9;border:1.5px solid var(--deep);background:#000}
@@ -401,7 +403,7 @@ const INVEST = { title:"나의 주식 계좌 현황", date:"2026.12.10", weather
                  sectors:"반도체(레버리지 포함) 60% / 금융 15% / 지수(레버리지) 25%",
                  mind:"12월은 산타 랠리라며...", last:"산타 어디갔냐고요..." };
 const FAVORITES = [   // 예: { name:"햄버거", icon:"star", link:"" }  /  창으로 띄우려면 photo·notes·video
-  { name:"Friends", icon:"sitcom", title:"Friends", sub:"미국 시트콤 · 1994–2004",
+  { name:"Friends", icon:"sitcom", img:"img/friends_icon.jpg", logo:"img/friends_logo.jpg", title:"Friends", sub:"미국 시트콤 · 1994–2004",
     photo:"img/friends.jpg", credit:"Photo © Warner Bros.",   // 단체 사진 파일을 이 이름으로 올리면 자동으로 픽셀화돼서 나옴 (없으면 사진 칸은 숨김)
     notes:["살면서 유일하게 두 번 본 드라마","영어 공부에도 좋지만 당시의 시대 상이나 패션을 보는 데도 좋다","최애 캐릭터는 조이"],
     video:"s2TyVQGoCYo" },
@@ -1303,7 +1305,7 @@ function OPEN(key){
   if (k === "about")   return win("about", { title:"About_me.txt", icon:"doc", w:760, html:ABOUT(), status:"<span>Ln 1, Col 1</span><span>UTF-8</span>" });
   if (k === "tv")      return win("tv", { title:"Programs (TV Show)", icon:"folderTV", w:520, html:files(TV.map((t, i) => ({ name:t.file, icon:"exe", img:t.logo, open:"prog:" + i }))), status:`<span>${TV.length}개 개체</span><span>C:\\Bopil\\TV</span>` });
   if (k === "soft")    return win("soft", { title:"Programs (Software)", icon:"folderSW", w:380, html:files(SOFT.map((s, i) => ({ name:s.file, icon:s.file.endsWith(".html") ? "web" : "disk", open:"setup:" + i }))), status:`<span>${SOFT.length}개 개체</span><span>C:\\Bopil\\Software</span>` });
-  if (k === "fav")     return win("fav", { title:"Favorites", icon:"folderFav", w:380, html:FAVORITES.length ? files(FAVORITES.map((f, i) => ({ name:f.name, icon:f.icon || "star", open:"favlink:" + i }))) : `<div class="empty">이 폴더는 비어 있습니다.<br>곧 채워집니다.</div>`, status:`<span>${FAVORITES.length}개 개체</span><span></span>` });
+  if (k === "fav")     return win("fav", { title:"Favorites", icon:"folderFav", w:380, html:FAVORITES.length ? files(FAVORITES.map((f, i) => ({ name:f.name, icon:f.icon || "star", img:f.img, open:"favlink:" + i }))) : `<div class="empty">이 폴더는 비어 있습니다.<br>곧 채워집니다.</div>`, status:`<span>${FAVORITES.length}개 개체</span><span></span>` });
   if (k === "contact") return win("contact", { title:"Contact", icon:"folderCt", w:470, html:files(CONTACT.map((c, i) => ({ name:c.name, icon:c.icon, open:"ct:" + i }))), status:`<span>${CONTACT.length}개 개체</span><span>${EMAIL}</span>` });
   if (k === "invest")  return win("invest", { title:"Investing — Weather.exe", icon:"chart", w:440, cls:"inv",
     html:`<div class="inv"><h2 class="invt">${INVEST.title}</h2><div class="date">${INVEST.date}</div><img src="${encodeURI(INVEST.weather)}" alt="">
@@ -1345,7 +1347,7 @@ function OPEN(key){
   if (k === "favlink") { const f = FAVORITES[+arg];
     if (f.notes || f.photo || f.video) {
       const w_ = win("fav" + arg, { title:f.name, icon:f.icon || "star", w:520,
-        html:`<div class="favw">${f.photo ? `<div class="bmp"><canvas></canvas>${f.credit ? `<i>${esc(f.credit)}</i>` : ""}</div>` : ""}
+        html:`<div class="favw">${f.logo ? `<div class="flogo"><img src="${encodeURI(f.logo)}" alt="${esc(f.title || f.name)}"></div>` : ""}${f.photo ? `<div class="bmp"><canvas></canvas>${f.credit ? `<i>${esc(f.credit)}</i>` : ""}</div>` : ""}
           <h3>${esc(f.title || f.name)}${f.sub ? ` <span>${esc(f.sub)}</span>` : ""}</h3>
           ${f.notes ? `<ul>${f.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
           ${f.video ? `<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(f.video)}?rel=0" title="${esc(f.name)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>` : ""}</div>`,
