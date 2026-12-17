@@ -15,7 +15,7 @@ Cloudflare 대시보드 메뉴 이름은 조금씩 바뀔 수 있어요.
    - Variable name: `DB` / Database: `bopil-guestbook`
 4. Worker → **Settings → Variables and Secrets** → 아래를 **Secret**으로 추가
    - `ADMIN_PASSWORD`: 마스터 비밀번호 (뭐든 지울 수 있고, 관리 페이지에 들어갈 때 씀)
-   - `IP_SALT`: 아무 긴 랜덤 문자열 (예: 키보드 막 두드린 40자). 한 번 정하면 바꾸지 마세요.
+   - (선택) `IP_SALT`: 아무 긴 랜덤 문자열. 없으면 마스터 비밀번호로 대신해요.
 
 ## 3. 봇 차단 (Turnstile)
 1. 대시보드 → **Turnstile → Add widget**

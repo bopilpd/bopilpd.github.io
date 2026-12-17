@@ -4,7 +4,7 @@
    필요한 설정 (Cloudflare 대시보드 → Worker → Settings)
      D1 바인딩     DB              ← 방명록 DB
      비밀값        ADMIN_PASSWORD  ← 마스터 비밀번호 (뭐든 지울 수 있음)
-     비밀값        IP_SALT         ← 아무 긴 랜덤 문자열 (IP를 해시할 때 씀)
+     비밀값        IP_SALT         ← (선택) IP를 해시할 때 쓰는 랜덤 문자열. 없으면 마스터 비번으로 대신함
      비밀값        TURNSTILE_SECRET← Turnstile 비밀 키 (없으면 봇 검사 생략)
    ============================================================ */
 
@@ -54,7 +54,7 @@ export default {
 
     try {
       if (!env.DB) return fail("서버 설정이 아직 안 끝났어요 (DB 연결 없음).", 500);
-      const ipHash = await hmac(env.IP_SALT || "change-me", ip);
+      const ipHash = await hmac(env.IP_SALT || env.ADMIN_PASSWORD || "bopil-guestbook", ip);
 
       /* ── 글 목록 ── */
       if (req.method === "GET" && (path === "" || path === "/notes")) {
