@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) location.replace("https:" + location.href.slice(5));</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Bopil Choi</title>
@@ -304,7 +305,7 @@
   .gbn .delf div{display:flex;gap:5px} .gbn .delf button{flex:1;font-family:var(--retro);font-size:11px;padding:4px 0;border:1.5px solid var(--deep);background:var(--paper);color:var(--deep);cursor:pointer}
   .gbn .delf button.ok{background:var(--deep);color:var(--paper)}
   .gbn .delf .e{font-size:10.5px;color:#b3261e;min-height:13px}
-  #gbToast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%) translateY(10px);z-index:59;background:var(--deep);color:var(--ivory);padding:9px 14px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+  #gbToast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%) translateY(10px);z-index:59;background:var(--deep);color:var(--ivory);padding:9px 14px;font-size:12.5px;line-height:1.5;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;width:max-content;max-width:calc(100% - 32px);text-align:center}
   #gbToast.on{opacity:1;transform:translateX(-50%)}
   body.ingb header, body.ingb .foot{opacity:0;pointer-events:none}
 
@@ -956,7 +957,7 @@ function act(id){
   const o = objects[id]; if (!o || gb.busy) return;
   if (o.userData.drawer) { o.userData.open = !o.userData.open; SFX.drawer(o.userData.open);
     if (o.userData.open) focusDrawer(o); else { tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone(); }
-    if (id === GUESTBOOK_DRAWER) { if (o.userData.open) { gbLoad(); gbHint(); } else gbShowPanel(false); }
+    if (id === GUESTBOOK_DRAWER) { if (o.userData.open) gbOnDrawerOpen(); else gbShowPanel(false); }
     return; }
   if (id === "guestbook") { gbOpenForm(); return; }
   if (id === "headphones") { SFX.click(); anim.hp = performance.now(); window.open(HEADPHONE_LINK, "_blank", "noopener"); return; }
@@ -1512,7 +1513,7 @@ async function gbApi(path, body){
   if (!GUESTBOOK_API) throw new Error("방명록 준비 중이에요. 곧 열려요!");
   let r;
   try { r = await fetch(GUESTBOOK_API.replace(/\/+$/, "") + path, body ? { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) } : { cache:"no-store" }); }
-  catch { throw new Error("연결이 잘 안 돼요. 잠시 후 다시 해주세요."); }
+  catch { throw new Error("방명록 서버에 연결이 안 돼요. 와이파이(회사망 등)나 광고 차단 앱이 막고 있을 수 있어요. 데이터로 바꿔서 다시 해보세요."); }
   const d = await r.json().catch(() => ({}));
   if (!r.ok || d.error) throw new Error(d.error || "연결이 잘 안 돼요. 잠시 후 다시 해주세요.");
   return d;
@@ -1631,27 +1632,43 @@ function gbLanded(note, pending){
 
 let gbToastT = 0;
 function gbToast(msg, ms = 2600){ const t = gbEl.toast; t.textContent = msg; t.classList.add("on"); clearTimeout(gbToastT); gbToastT = setTimeout(() => t.classList.remove("on"), ms); }
-function gbHint(){ if (gb.hinted || !gb.notes.length) return; gb.hinted = true; setTimeout(() => gbToast("포스트잇을 누르면 메모를 볼 수 있어요"), 500); }
+// 서랍 열 때: 최신 메모 불러오고, 비었거나 못 불러왔으면 이유를 알려줌
+async function gbOnDrawerOpen(){
+  if (!GUESTBOOK_API) return;
+  await gbLoad();
+  if (!objects[GUESTBOOK_DRAWER]?.userData.open) return;
+  if (gb.loadErr) gbToast(gb.loadErr, 6000);
+  else if (!gb.notes.length) gbToast("아직 메모가 없어요. 책상 위 포스트잇으로 첫 메모를 남겨주세요!", 3500);
+  else if (!gb.hinted) { gb.hinted = true; gbToast("포스트잇을 누르면 메모를 볼 수 있어요"); }
+}
 
 /* ── 작성창 ── */
 function gbOpenForm(){
   if (mode !== "desk" || gb.busy) return;
   mode = "gbform"; tip.style.opacity = 0; SFX.page();
   try { gbEl.name.value = gbEl.name.value || localStorage.getItem("gbName") || ""; } catch {}
+  if (gb.tsErr) { gb.tsErr = ""; if (gb.tsId !== null && window.turnstile) turnstile.reset(gb.tsId); }   // 전에 실패했으면 다시 시도
   gbEl.err.textContent = GUESTBOOK_API ? "" : "방명록 준비 중이에요. 곧 열려요!";
   gbEl.save.disabled = !GUESTBOOK_API;
   gbEl.form.classList.add("on"); document.body.classList.add("ingb");
   if (matchMedia("(pointer:fine)").matches) setTimeout(() => gbEl.body.focus(), 80);
   gbTurnstile();
 }
-function gbCloseForm(){ gbEl.form.classList.remove("on"); document.body.classList.remove("ingb"); if (mode === "gbform") mode = "desk"; }
+function gbCloseForm(){ gb.wantSubmit = false; gbEl.save.textContent = "저장"; gbEl.form.classList.remove("on"); document.body.classList.remove("ingb"); if (mode === "gbform") mode = "desk"; }
 function gbTurnstile(){
   if (!TURNSTILE_SITEKEY || gb.tsId !== null) return;
-  const go = () => { if (gb.tsId !== null) return; gb.tsId = turnstile.render("#gbTs", { sitekey:TURNSTILE_SITEKEY, size:"flexible", theme:"light", appearance:"interaction-only",
-    callback:t => { gb.token = t; }, "expired-callback":() => { gb.token = ""; }, "error-callback":() => { gb.token = ""; } }); };
+  const tsFail = msg => { gb.token = ""; gb.tsErr = msg; gb.wantSubmit = false; gbEl.err.textContent = msg; gbEl.save.textContent = "저장"; };
+  const go = () => { if (gb.tsId !== null) return; gb.tsId = turnstile.render("#gbTs", { sitekey:TURNSTILE_SITEKEY, size:"flexible", theme:"light", appearance:"interaction-only", language:"ko",
+    callback:t => { gb.token = t; gb.tsErr = ""; if (gb.wantSubmit) { gb.wantSubmit = false; gbEl.form.querySelector("form").requestSubmit(); } else if (/봇 확인|체크/.test(gbEl.err.textContent)) gbEl.err.textContent = ""; },
+    "before-interactive-callback":() => { gbEl.err.textContent = "아래 '사람인지 확인' 칸을 한 번 눌러주세요."; },
+    "expired-callback":() => { gb.token = ""; },
+    "error-callback":code => { tsFail(`봇 확인이 안 돼요 (오류 ${code}). 와이파이(회사망 등)나 광고 차단 앱 때문일 수 있어요. 데이터로 바꿔서 다시 해보세요.`); return true; },
+    "unsupported-callback":() => tsFail("이 브라우저에서는 봇 확인이 안 돼요. Safari나 Chrome으로 열어주세요.") }); };
   if (window.turnstile) return go();
   if (gb.tsLoading) return; gb.tsLoading = true;
-  const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.onload = go; document.head.appendChild(s);
+  const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.onload = go;
+  s.onerror = () => { gb.tsLoading = false; tsFail("봇 확인을 불러오지 못했어요. 와이파이(회사망 등)나 광고 차단 앱이 막고 있을 수 있어요. 데이터로 바꿔서 다시 해보세요."); };
+  document.head.appendChild(s);
 }
 function gbResetTurnstile(){ if (gb.tsId !== null && window.turnstile) { gb.token = ""; turnstile.reset(gb.tsId); } }
 gbEl.body.addEventListener("input", () => { gbEl.cnt.textContent = [...gbEl.body.value].length; });
@@ -1661,8 +1678,13 @@ gbEl.form.addEventListener("pointerdown", e => { if (e.target === gbEl.form) gbC
 gbEl.form.querySelector("form").addEventListener("submit", async e => {
   e.preventDefault(); if (gb.sending) return;
   const name = gbEl.name.value.trim(), pw = gbEl.pw.value, body = gbEl.body.value.trim();
-  const err = !body ? "내용을 적어주세요." : pw.length < 4 ? "비밀번호를 4자 이상 적어주세요. (지울 때 필요해요)" : TURNSTILE_SITEKEY && !gb.token ? "봇 확인 중이에요. 잠깐 뒤에 다시 눌러주세요." : "";
+  const err = !body ? "내용을 적어주세요." : pw.length < 4 ? "비밀번호를 4자 이상 적어주세요. (지울 때 필요해요)" : TURNSTILE_SITEKEY && !gb.token && gb.tsErr ? gb.tsErr : "";
   if (err) { gbEl.err.textContent = err; SFX.error(); return; }
+  if (TURNSTILE_SITEKEY && !gb.token) {   // 봇 확인이 아직이면 기다렸다가 끝나는 대로 자동 저장
+    gb.wantSubmit = true; gbEl.save.textContent = "확인 중…"; gbTurnstile();
+    if (!/칸을/.test(gbEl.err.textContent)) gbEl.err.textContent = "봇 확인 중이에요. 끝나면 자동으로 저장돼요.";
+    return;
+  }
   gb.sending = true; gbEl.save.disabled = true; gbEl.save.textContent = "저장 중…"; gbEl.err.textContent = "";
   try {
     const d = await gbApi("/notes", { name, body, password:pw, token:gb.token });
