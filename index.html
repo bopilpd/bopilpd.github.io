@@ -1178,10 +1178,7 @@ function drawPad(){
   const isPS = l => /^\*?P\.S/i.test(l), phone = camera.aspect < .9;   // 폰: P.S 문장은 글씨를 줄여 한 줄로
   const layout = size => { c.font = `${size}px "Nanum Pen Script", cursive`; const lines = [];
     for (const para of body.split("\n")) { if (phone && isPS(para)) { lines.push(para); continue; }
-      let w = wrap(para, maxW);
-      // 마지막 줄에 단어 하나만 덜렁 남지 않게: 줄 수가 그대로인 한 폭을 줄여 고르게 나눔
-      if (w.length > 1) for (let mw = maxW - 20; mw > maxW * .5; mw -= 20) { const t = wrap(para, mw); if (t.length > w.length) break; w = t; }
-      lines.push(...w); }
+      lines.push(...wrap(para, maxW)); }   // 줄 끝까지 쓰고 단어 단위로 넘김
     return lines; };
   // 한 장(12줄)에 다 들어가는 가장 큰 글씨를 찾고, 그래도 안 되면 읽기 좋은 크기로 여러 장
   let size = it.size || 84, lines = layout(size);
