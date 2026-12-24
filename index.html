@@ -407,9 +407,9 @@ const HEADPHONE_DRAWER = "drawer2";
 const GUESTBOOK_DRAWER = "drawer0";
 const GUESTBOOK_POS = { x:-1.2, z:.78 };   // 포스트잇 더미 자리 (책상 위)
 const HEADPHONE_LINK = "https://www.youtube.com/watch?v=iHEmuO23UIQ&list=RDiHEmuO23UIQ&start_radio=1";
-// 새 일기는 맨 위에 추가 → 이전 일기는 "지난 일기" 버튼으로 볼 수 있음 (빈 줄 = 문단, 길면 자동으로 다음 장 / size = 글자 크기, 생략하면 74)
+// 새 일기는 맨 위에 추가 → 이전 일기는 "지난 일기" 버튼으로 볼 수 있음 (빈 줄 = 문단, 길면 자동으로 다음 장 / size = 글자 크기, 생략하면 84)
 const DIARY = [
-  { title:"<월간 일기>", date:"2026년 12월의 두 번째 일기", size:62,
+  { title:"<월간 일기>", date:"2026년 12월의 두 번째 일기",
     text:`지금은 크리스마스 이브다
 하루 종일 편집실에 있어야 하는 보통의 목요일과 같지만
 왠지 모르게 기분이 좋아지는 크리스마스 시즌
@@ -1172,9 +1172,9 @@ function drawPad(){
   c.clearRect(0, 0, W, H);
   const lineY = i => (0.64 + i * 0.701) / 9.0 * H;          // 모델의 빨간 줄 위치
   c.fillStyle = "rgba(27,39,102,.92)"; c.textBaseline = "alphabetic";
-  const left = 80, maxW = W - (it.size ? 115 : 230);
-  c.font = '92px "Nanum Pen Script", cursive'; c.fillText(it.title || it.date, left, lineY(0) - 16);
-  c.font = `${it.size || 74}px "Nanum Pen Script", cursive`;
+  const left = 80, maxW = W - 125;
+  c.font = '100px "Nanum Pen Script", cursive'; c.fillText(it.title || it.date, left, lineY(0) - 16);
+  c.font = `${it.size || 84}px "Nanum Pen Script", cursive`;
   // 문단 단위로 장을 나눔 (문단이 중간에 끊기지 않게)
   let lines = []; const body = (it.title ? it.date + "\n\n" : "") + it.text;
   const wrap = (para, mw) => { const out = []; let line = "";
@@ -1231,7 +1231,7 @@ function diaryPose(){
   if (diaryParts.closed) {   // 노트 모델: 위에서 내려다보며 노트 전체 + 여유
     const b = new THREE.Box3().setFromObject(diaryParts.closed), c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
     const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-    const narrow = camera.aspect < .9, d = Math.max((sz.x * (narrow ? 1.12 : 1.6) / 2) / Math.tan(hfov / 2), (sz.z * 1.45 / 2) / Math.tan(vfov / 2));
+    const narrow = camera.aspect < .9, d = Math.max((sz.x * (narrow ? 1.04 : 1.6) / 2) / Math.tan(hfov / 2), (sz.z * 1.27 / 2) / Math.tan(vfov / 2));
     return { pos:c.clone().add(new THREE.Vector3(0, d, d * .14)), look:c };
   }
   const { g, PW, PD } = diaryParts, narrow = camera.aspect < .9;   // 폰 세로: 한 페이지씩 (좌우로 밀어서 넘김)
