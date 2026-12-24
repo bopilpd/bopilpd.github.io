@@ -73,6 +73,7 @@
   #frameUI button{white-space:nowrap} #frameUI button:disabled{opacity:.4;cursor:default}
   #frameUI .pg{display:flex;gap:10px;align-items:center} #frameUI .pg span{white-space:nowrap;color:var(--deep);font-weight:bold}
   #frameUI .old{background:var(--accent)}
+  #frameUI.side{left:calc(50% + 39vh);bottom:50%;transform:translateY(50%);flex-direction:column;align-items:flex-start;gap:14px}
   @media (max-width:560px){ #frameUI{flex-wrap:wrap;justify-content:center;width:calc(100vw - 24px);bottom:18px} }
   body.inframe header, body.inframe .foot{opacity:0;pointer-events:none}
   /* ══════════ 모니터 속 바탕화면 (레트로 웹코어) ══════════ */
@@ -407,7 +408,7 @@ const HEADPHONE_DRAWER = "drawer2";
 const GUESTBOOK_DRAWER = "drawer0";
 const GUESTBOOK_POS = { x:-1.2, z:.78 };   // 포스트잇 더미 자리 (책상 위)
 const HEADPHONE_LINK = "https://www.youtube.com/watch?v=iHEmuO23UIQ&list=RDiHEmuO23UIQ&start_radio=1";
-// 새 일기는 맨 위에 추가 → 이전 일기는 "지난 일기" 버튼으로 볼 수 있음 (빈 줄 = 문단, 길면 자동으로 다음 장 / size = 글자 크기, 생략하면 84)
+// 새 일기는 맨 위에 추가 → 이전 일기는 "지난 일기" 버튼으로 볼 수 있음 (빈 줄 = 문단, 글자 크기는 한 장에 들어가게 자동 조절, 너무 길면 다음 장으로)
 const DIARY = [
   { title:"<월간 일기>", date:"2026년 12월의 두 번째 일기",
     text:`지금은 크리스마스 이브다
@@ -835,7 +836,7 @@ async function loadDeskSet(GLTFLoader){
     const pt = new THREE.CanvasTexture(pc); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 8;
     const pad = new THREE.Mesh(new THREE.PlaneGeometry(6.9, 9.0), new THREE.MeshBasicMaterial({ map:pt, transparent:true, toneMapped:false, depthWrite:false }));
     pad.rotation.x = -Math.PI / 2; pad.position.set(0, .14, .35); pad.raycast = () => {}; m.add(pad);
-    diaryParts.pad = { cv:pc, tex:pt }; drawDiary();
+    diaryParts.pad = { cv:pc, tex:pt, mesh:pad }; drawDiary();
   }));
   // 방명록: 포스트잇 더미(노란색) + 연필
   const swapIn = (slot, m) => { [...slot.children].forEach(ch => slot.remove(ch)); slot.add(m); };
@@ -1141,6 +1142,7 @@ function framePose(){
 }
 const frameUI = document.getElementById("frameUI");
 function drawViewUI(){
+  frameUI.classList.toggle("side", mode === "diary" && !!diaryParts.pad && diarySide());
   if (mode === "diary") {
     const n = padPages.length;
     frameUI.innerHTML = `<button data-f="back">← Back to desk</button>`
@@ -1166,26 +1168,33 @@ function drawPad(){
   c.clearRect(0, 0, W, H);
   const lineY = i => (0.64 + i * 0.701) / 9.0 * H;          // 모델의 빨간 줄 위치
   c.fillStyle = "rgba(27,39,102,.92)"; c.textBaseline = "alphabetic";
-  const left = 80, maxW = W - 125;
+  const left = 62, maxW = W - 88, body = (it.title ? it.date + "\n\n" : "") + it.text;
   c.font = '100px "Nanum Pen Script", cursive'; c.fillText(it.title || it.date, left, lineY(0) - 16);
-  c.font = `${it.size || 84}px "Nanum Pen Script", cursive`;
-  // 문단 단위로 장을 나눔 (문단이 중간에 끊기지 않게)
-  let lines = []; const body = (it.title ? it.date + "\n\n" : "") + it.text;
   const wrap = (para, mw) => { const out = []; let line = "";
     for (const word of para.split(" ")) { const t = line ? line + " " + word : word;
       if (c.measureText(t).width <= mw) { line = t; continue; } if (line) out.push(line);
       if (c.measureText(word).width <= mw) { line = word; continue; }
       line = ""; for (const ch of word) { if (c.measureText(line + ch).width > mw) { out.push(line); line = ""; } line += ch; } }
     out.push(line); return out; };
-  for (const para of body.split("\n")) { let w = wrap(para, maxW);
-    // 마지막 줄에 단어 하나만 덜렁 남지 않게: 줄 수가 그대로인 한 폭을 줄여 고르게 나눔
-    if (w.length > 1) for (let mw = maxW - 20; mw > maxW * .5; mw -= 20) { const t = wrap(para, mw); if (t.length > w.length) break; w = t; }
-    lines.push(...w); }
-  const paras = [[]]; for (const l of lines) l === "" ? paras.push([]) : paras[paras.length - 1].push(l);
-  padPages = [[]];
-  for (const para of paras) { let pg = padPages[padPages.length - 1];
-    if (pg.length && pg.length + 1 + para.length > PAD_LINES) padPages.push(pg = []); else if (pg.length) pg.push("");
-    for (const l of para) { if (pg.length >= PAD_LINES) padPages.push(pg = []); pg.push(l); } }
+  const layout = size => { c.font = `${size}px "Nanum Pen Script", cursive`; const lines = [];
+    for (const para of body.split("\n")) { let w = wrap(para, maxW);
+      // 마지막 줄에 단어 하나만 덜렁 남지 않게: 줄 수가 그대로인 한 폭을 줄여 고르게 나눔
+      if (w.length > 1) for (let mw = maxW - 20; mw > maxW * .5; mw -= 20) { const t = wrap(para, mw); if (t.length > w.length) break; w = t; }
+      lines.push(...w); }
+    return lines; };
+  // 한 장(12줄)에 다 들어가는 가장 큰 글씨를 찾고, 그래도 안 되면 읽기 좋은 크기로 여러 장
+  let size = 84, lines = layout(size);
+  while (lines.length > PAD_LINES + 1 && size > 56) lines = layout(size -= 2);
+  if (lines.length <= PAD_LINES + 1) padPages = [lines];
+  else {
+    lines = layout(74);
+    // 문단 단위로 장을 나눔 (문단이 중간에 끊기지 않게)
+    const paras = [[]]; for (const l of lines) l === "" ? paras.push([]) : paras[paras.length - 1].push(l);
+    padPages = [[]];
+    for (const para of paras) { let pg = padPages[padPages.length - 1];
+      if (pg.length && pg.length + 1 + para.length > PAD_LINES) padPages.push(pg = []); else if (pg.length) pg.push("");
+      for (const l of para) { if (pg.length >= PAD_LINES) padPages.push(pg = []); pg.push(l); } }
+  }
   dp = Math.min(dp, padPages.length - 1);
   padPages[dp].forEach((l, i) => c.fillText(l, left, lineY(i + 1) - 14));
   if (padPages.length > 1) { c.font = '56px "Nanum Pen Script", cursive'; c.fillStyle = "rgba(27,39,102,.55)"; c.textAlign = "right";
@@ -1221,12 +1230,16 @@ function drawDiary(){
   tL.needsUpdate = tR.needsUpdate = true;
 }
 let diaryPage = 0;
+const diarySide = () => camera.aspect >= 1.25;   // 가로 화면: 버튼을 노트 오른쪽에 두고 노트를 화면 높이에 꽉 차게
 function diaryPose(){
   if (diaryParts.closed) {   // 노트 모델: 위에서 내려다보며 노트 전체 + 여유
-    const b = new THREE.Box3().setFromObject(diaryParts.closed), c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
-    const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-    const narrow = camera.aspect < .9, d = Math.max((sz.x * (narrow ? 1.04 : 1.6) / 2) / Math.tan(hfov / 2), (sz.z * 1.27 / 2) / Math.tan(vfov / 2));
-    return { pos:c.clone().add(new THREE.Vector3(0, d, d * .14)), look:c };
+    const m = diaryParts.pad.mesh; m.updateWorldMatrix(true, false);
+    const c = m.getWorldPosition(new THREE.Vector3()), k = m.getWorldScale(new THREE.Vector3()), w = 7.2 * k.x, h = 9.86 * k.y;
+    const down = new THREE.Vector3(0, -1, 0).transformDirection(m.matrixWorld).setY(0).normalize();   // 노트 아래쪽 방향 → 이쪽에 서야 노트가 똑바로 보임
+    const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect), narrow = camera.aspect < .9;
+    c.addScaledVector(down, -.33 * k.y);   // 글씨 판이 아니라 노트 전체의 가운데
+    const d = Math.max((w * (narrow ? 1.05 : 1.3) / 2) / Math.tan(hfov / 2), (h * (diarySide() ? 1.07 : 1.3) / 2) / Math.tan(vfov / 2));
+    return { pos:c.clone().add(new THREE.Vector3(0, d, 0)).addScaledVector(down, d * .06), look:c };
   }
   const { g, PW, PD } = diaryParts, narrow = camera.aspect < .9;   // 폰 세로: 한 페이지씩 (좌우로 밀어서 넘김)
   const c = new THREE.Vector3(narrow ? (diaryPage ? 1 : -1) * PW / 2 : 0, .1, 0); g.localToWorld(c);
@@ -1908,7 +1921,7 @@ function resize(){
   camera.updateProjectionMatrix(); updateHome();
   if (mode === "os") { const f = screenPose(); tgtPos = f.pos; tgtLook = f.look; }
   else if (mode === "frame") { const f = framePose(); tgtPos = f.pos; tgtLook = f.look; }
-  else if (mode === "diary") { const f = diaryPose(); tgtPos = f.pos; tgtLook = f.look; }
+  else if (mode === "diary") { drawViewUI(); const f = diaryPose(); tgtPos = f.pos; tgtLook = f.look; }
   else { tgtPos = HOME.pos.clone(); tgtLook = HOME.look.clone(); }
 }
 addEventListener("resize", resize); window.visualViewport?.addEventListener("resize", resize);
